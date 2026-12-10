@@ -1,0 +1,10 @@
+{
+  "k": 4,
+  "ari_kmeans_vs_ward": 0.63,
+  "inercia": 77178.021,
+  "silhueta": 0.169,
+  "calinski_harabasz": 2601.939,
+  "ari_medio": 0.99,
+  "ari_min": 0.984,
+  "menor_grupo_pct": 18.864
+}

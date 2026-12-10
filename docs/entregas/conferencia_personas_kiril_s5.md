@@ -140,8 +140,7 @@ Padronização, log1p e cortes nos percentis 1/99 foram os do código de Leonard
 
 Há evidência de estabilidade no procedimento de reamostragem reproduzido. A baixa silhueta
 limita a separação dos grupos; nenhuma dessas medidas demonstra estabilidade temporal,
-causalidade ou validade das interpretações autorais. A clusterização continua dependente
-da revisão do PR #5; esta entrega não incorpora nem aprova esse PR automaticamente.
+causalidade ou validade das interpretações autorais. O PR #5 foi integrado à main em 07/11/2026. O histórico de aprovação não equivale à validação humana das interpretações da entrega final.
 
 ## Correções adicionais e validações parciais
 
@@ -189,7 +188,7 @@ Em um ambiente isolado, com as bases originais montadas conforme o README:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/pip install -r requirements-revisao-kiril.txt
+.venv/bin/pip install -r requirements.txt
 git fetch https://github.com/leonardomoraesmendes/vitaliza.git leo/clusterizacao-s5
 .venv/bin/python src/preparar_diagnostico_s5.py
 .venv/bin/python src/revisar_personas_kiril_s5.py \

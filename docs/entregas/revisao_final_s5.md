@@ -1,6 +1,6 @@
 # Revisão integrada da entrega S5 — 07/11/2026
 
-Revisão e decisões técnicas de Codex por solicitação explícita de John. Fontes: enunciado, dicionário, decisões e PRs #5, #7, #8 e #9. Escopo: entrega preparada no GitHub, sem submissão ao Inteli.
+Revisão e decisões técnicas de Codex por solicitação explícita de John. Fontes: enunciado, dicionário, decisões e PRs #5, #7, #8 e #9. Escopo do registro de 07/11: preparação no GitHub. O estado atual da plataforma não foi verificado por este documento.
 
 ## Verificações
 
@@ -25,20 +25,6 @@ Revisão e decisões técnicas de Codex por solicitação explícita de John. Fo
 4. Atualizados textos que ainda diziam que o classificador ou seeds estavam ausentes. Nomes são rótulos de trabalho aceitos tecnicamente por delegação de John, sem atribuir aceite individual aos autores.
 5. Entrega coletiva, três slides, cinco páginas executivas e quatro cartões prontos. Uma rotina reúne a reprodução das frentes.
 
-## Entropia editorial
-
-A análise usa entropia como critério editorial de dispersão, redundância e ambiguidade. Não atribui nota estatística de qualidade a frequência de palavras.
-
-| Aspecto | Decisão e evidência |
-|---|---|
-| Ponto de entrada | entrega_coletiva_s5.md reúne o mapa; cada documento de método mantém a responsabilidade por sua frente |
-| Redundância | Contagens repetidas no resumo, slides e cartões são intencionais para leitura independente; não são evidências adicionais |
-| Populações | Pagantes no corte, expostos no mês, respondentes e sobreviventes da campanha identificados separadamente |
-| Unidades | Proxy líquida, custo de servir e contribuição nomeados; valores monetários não apresentados como retorno comprovado |
-| Temporalidade | Corte e janelas explícitos; aniversário não é calendário de cobrança |
-| Causalidade | Cliques, uso anterior, renovação desligada e motivos por texto não tratados como efeitos incrementais |
-| Autoria | Créditos preservados; autorização de John e revisão de Codex não atribuídas a colegas |
-| Visual | Fontes, títulos, tabela, quebra de linhas e páginas revisados após renderização |
 
 ## Limites residuais
 

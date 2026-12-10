@@ -1,1 +1,2 @@
-reportlab==4.4.9
+# Compatibilidade: a fonte única de dependências é requirements.txt.
+-r requirements.txt

@@ -1,0 +1,102 @@
+{
+  "status": "Proposta técnica sobre case V1; revisão humana e deliberação conjunta pendentes",
+  "novatos_elegiveis_90_dias_ou_mais": 75,
+  "novatos_elegiveis_menos_90_dias": 661,
+  "corte": 0.20667428039972074,
+  "validacao": {
+    "n": 14119,
+    "saidas": 1783,
+    "alertas": 2824,
+    "acertos": 987,
+    "precisao": 0.3495042492917847,
+    "recall": 0.5535614133482895,
+    "auc": 0.8465109346232214
+  },
+  "teste": {
+    "n": 14032,
+    "saidas": 1469,
+    "alertas": 3112,
+    "acertos": 971,
+    "precisao": 0.3120179948586118,
+    "recall": 0.6609938733832539,
+    "auc": 0.8717792482457509
+  },
+  "treino": 84633,
+  "campanha": {
+    "conteudo": {
+      "sum": 219,
+      "count": 3554,
+      "mean": 0.061620709060213844,
+      "efeito": -0.007136216185109068,
+      "lo": -0.01798972408886703,
+      "hi": 0.003717291718648893
+    },
+    "controle": {
+      "sum": 195,
+      "count": 3579,
+      "mean": 0.054484492875104776,
+      "efeito": 0.0,
+      "lo": -0.010516252483071382,
+      "hi": 0.010516252483071382
+    },
+    "cupom": {
+      "sum": 160,
+      "count": 3472,
+      "mean": 0.04608294930875576,
+      "efeito": 0.008401543566349014,
+      "lo": -0.0017932901156414716,
+      "hi": 0.0185963772483395
+    },
+    "desafio": {
+      "sum": 181,
+      "count": 3515,
+      "mean": 0.051493598862019915,
+      "efeito": 0.0029908940130848605,
+      "lo": -0.0074338841103604655,
+      "hi": 0.013415672136530186
+    }
+  },
+  "personas": [
+    {
+      "nome": "Adormecidos",
+      "n": 2783,
+      "alertas": 736,
+      "risco": 0.13756059509829857,
+      "contrib": 18.558767708408187
+    },
+    {
+      "nome": "Novatos",
+      "n": 2862,
+      "alertas": 736,
+      "risco": 0.12181365572080212,
+      "contrib": 25.652990371243884
+    },
+    {
+      "nome": "Rotina em casa",
+      "n": 4315,
+      "alertas": 873,
+      "risco": 0.11267583084205435,
+      "contrib": 24.141937515256853
+    },
+    {
+      "nome": "Rua e ritmo",
+      "n": 4793,
+      "alertas": 809,
+      "risco": 0.09943472861650011,
+      "contrib": 23.854860738924817
+    }
+  ],
+  "elegiveis": 736,
+  "liquido": 35.50470660439312,
+  "contrib": 31.304706604393104,
+  "coeficientes": {
+    "intercepto": -5.631681688832641,
+    "mensal": 5.572999797164305,
+    "loja": -0.12337331600738037,
+    "idade_log": -0.1006015506007771,
+    "uso_log": -0.5066259884241678,
+    "anual_perto": 6.632991170101686
+  },
+  "perda_set": 714,
+  "liquido_perdido_set": 20797.774754166665
+}

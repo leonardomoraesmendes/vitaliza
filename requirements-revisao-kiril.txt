@@ -1,3 +1,2 @@
+# Compatibilidade: a fonte única de dependências é requirements.txt.
 -r requirements.txt
-scikit-learn==1.9.1
-pypdf==7.0.0

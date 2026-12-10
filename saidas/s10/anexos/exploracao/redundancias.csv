@@ -1,0 +1,16 @@
+variavel_a,variavel_b,spearman
+treinos_30d,minutos_30d,0.9664902277667853
+treinos_30d,dias_ativos_30d,0.9857244188663512
+treinos_30d,treinos_90d,0.8426004421346571
+treinos_30d,minutos_90d,0.8184852189275057
+treinos_30d,dias_ativos_90d,0.824156065556511
+minutos_30d,dias_ativos_30d,0.9528987909728075
+minutos_30d,treinos_90d,0.8199222758676059
+minutos_30d,minutos_90d,0.845789558438272
+minutos_30d,dias_ativos_90d,0.8023659248871261
+dias_ativos_30d,treinos_90d,0.8382316853264513
+dias_ativos_30d,minutos_90d,0.8143479341658169
+dias_ativos_30d,dias_ativos_90d,0.8312417470100594
+treinos_90d,minutos_90d,0.9706567997269699
+treinos_90d,dias_ativos_90d,0.9921144214515949
+minutos_90d,dias_ativos_90d,0.9627586590199145
