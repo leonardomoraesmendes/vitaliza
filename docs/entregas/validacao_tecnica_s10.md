@@ -23,4 +23,6 @@ Permanecem os limites da matriz de Kiril e da revisão conjunta: causas das dive
 
 ## Conferência de 12/12/2026 após a revisão de Claudinne
 
+A reprodução da S5 e a análise da S10 foram reexecutadas em uma cópia isolada do PR. Os 54 testes passaram. Os agregados anteriores foram reconciliados com a nova execução. A [comparação com a regra de vencimento](entrega_s10.md#comparação-com-a-regra-de-vencimento) entrou como evidência adicional.
+
 Os documentos da S5, o exportador histórico e o manifesto retornaram à versão da base do PR. Os três artefatos históricos bateram com seus hashes. Em pasta temporária, os dois PDFs regenerados reproduziram o texto de todas as páginas arquivadas. O registro de submissão da S5 deve ser lido com a data da etapa histórica.
