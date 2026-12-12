@@ -54,16 +54,23 @@ def score(f):
     return 1/(1+np.exp(-design(f)@w))
 val=snapshot('2026-05-01')
 cut=float(np.quantile(score(val),.80))
-def evaluate(f):
-    s=score(f)
-    flag=s>=cut
+def evaluate(f, scores, flag):
     truth=f.saiu.to_numpy()
     tp=int((flag & truth).sum())
     pos=int(truth.sum())
     neg=len(f)-pos
-    ranks=pd.Series(s).rank().to_numpy()
+    ranks=pd.Series(scores).rank().to_numpy()
     return dict(n=len(f),saidas=pos,alertas=int(flag.sum()),acertos=tp,precisao=tp/int(flag.sum()),recall=tp/pos,auc=float((ranks[truth].sum()-pos*(pos+1)/2)/(pos*neg)))
-test=evaluate(snapshot('2026-08-01'))
+
+def evaluate_logistic(f):
+    scores = score(f)
+    return evaluate(f, scores, scores >= cut)
+
+test_population = snapshot('2026-08-01')
+test = evaluate_logistic(test_population)
+# Referência binária com as mesmas informações disponíveis no início do teste.
+renewal_rule = (test_population.mensal | test_population.anual_perto).to_numpy()
+renewal_test = evaluate(test_population, renewal_rule.astype(int), renewal_rule)
 f=snapshot('2026-10-01')
 f['score']=score(f)
 personas=pd.read_csv(repo/'dados/processados/s5_integracao_personas/base_valor_personas_corte.csv',usecols=['user_id','persona','liquido_equivalente_mes','contribuicao_equivalente_mes'])
@@ -97,7 +104,13 @@ last=(payments.loc[payments.ts<payments.fim_ts].sort_values(['ts','pagamento_id'
       .drop_duplicates(['user_id','ts','centavos']).drop_duplicates('user_id',keep='last'))
 assert len(last)==len(loss)==714 and last.metodo.map(FEES).notna().all()
 lost_net=(last.centavos/100/np.where(last.plano=='anual',12,1)*(1-last.metodo.map(FEES))).sum()
-report=dict(status='Proposta técnica sobre case V1; revisão humana e deliberação conjunta pendentes',novatos_elegiveis_90_dias_ou_mais=int(target.tempo_assinatura_dias.ge(90).sum()),novatos_elegiveis_menos_90_dias=int(target.tempo_assinatura_dias.lt(90).sum()),corte=cut,validacao=evaluate(val),teste=test,treino=len(train),campanha=arms,personas=people,elegiveis=len(target),liquido=target.liquido_equivalente_mes.mean(),contrib=target.contribuicao_equivalente_mes.mean(),coeficientes=dict(zip(['intercepto']+features,w)),perda_set=len(loss), liquido_perdido_set=float(lost_net))
+report=dict(status='Proposta técnica sobre case V1; revisão humana e deliberação conjunta pendentes',novatos_elegiveis_90_dias_ou_mais=int(target.tempo_assinatura_dias.ge(90).sum()),novatos_elegiveis_menos_90_dias=int(target.tempo_assinatura_dias.lt(90).sum()),corte=cut,validacao=evaluate_logistic(val),teste=test,treino=len(train),campanha=arms,personas=people,elegiveis=len(target),liquido=target.liquido_equivalente_mes.mean(),contrib=target.contribuicao_equivalente_mes.mean(),coeficientes=dict(zip(['intercepto']+features,w)),perda_set=len(loss), liquido_perdido_set=float(lost_net))
+report['teste_regra_vencimento'] = dict(
+    data_corte='2026-08-01',
+    horizonte_dias=60,
+    regra='Plano mensal ou plano anual a até 60 dias do aniversário aproximado',
+    **renewal_test,
+)
 (out/'resultados.json').write_text(json.dumps(report,indent=2,ensure_ascii=False))
 # Chaves de demonstração sem identificação comercial.
 f=f.sort_values('user_id').reset_index(drop=True)

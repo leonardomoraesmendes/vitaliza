@@ -98,5 +98,17 @@
     "anual_perto": 6.632991170101686
   },
   "perda_set": 714,
-  "liquido_perdido_set": 20797.774754166665
+  "liquido_perdido_set": 20797.774754166665,
+  "teste_regra_vencimento": {
+    "data_corte": "2026-08-01",
+    "horizonte_dias": 60,
+    "regra": "Plano mensal ou plano anual a até 60 dias do aniversário aproximado",
+    "n": 14032,
+    "saidas": 1469,
+    "alertas": 7092,
+    "acertos": 1459,
+    "precisao": 0.2057247602932882,
+    "recall": 0.9931926480599047,
+    "auc": 0.7724062420431658
+  }
 }

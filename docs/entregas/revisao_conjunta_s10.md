@@ -51,7 +51,7 @@ Para cada conferência real, registrar:
 
 | Data real e pessoa | Afirmação ou ajuste | Fonte, célula ou fórmula conferida | Resultado e correção | Discussão/PR |
 |---|---|---|---|---|
-| Pendente | Pendente | Pendente | Pendente | Pendente |
+| 12/12/2026, Claudinne | Código, totais, churn, ROI e publicação de evidências | Testes, agregados, executivo, planilha e diff | Registrou números que conferiu e pediu ajustes antes do merge | [Comentário no PR #12](https://github.com/leonardomoraesmendes/vitaliza/pull/12#issuecomment-7657161979) |
 
 Testes, reexecuções e revisão do assistente são evidências técnicas. Não devem ser rotulados como validação humana. Um clique de aprovação no GitHub também não documenta, por si só, qual número ou interpretação foi conferido.
 

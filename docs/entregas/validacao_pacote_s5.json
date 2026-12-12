@@ -25,12 +25,11 @@
   "cenario_aniversario_proxy": 9539.3,
   "contribuicao_equivalente_mes": 343576.72,
   "brutos_preservados": true,
-  "submetido_ao_curso": null,
+  "submetido_ao_curso": false,
   "revisao": "Codex por delegação de John; aprovação externa GitHub necessária",
   "arquivos": {
     "Vitaliza_S5_Cartoes_Personas.pdf": "3bb0e5143cb067e1cceebefc91827970e3972c801d1171eea521a5088e1abe76",
     "Vitaliza_S5_Executivo_v2.pptx": "314e278ef6e253391c82aac95edf2fa1061b4161f0be950ff55e3c564c2517b5",
     "Vitaliza_S5_Relatorio_Executivo.pdf": "2e5b4166b7f43d0a9400df3f357e5547320a282ed83e59261beadca7b5934079"
-  },
-  "nota_submissao": "Estado da plataforma não determinado pelo repositório; a avaliação da primeira entrega foi compartilhada por John."
+  }
 }

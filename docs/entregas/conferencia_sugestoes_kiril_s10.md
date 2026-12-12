@@ -5,10 +5,10 @@ Fonte: planilha “Ajustes no repositório Git — entrega final Vitaliza.xlsx�
 | Linha | Sugestão | Tratamento no PR | Estado e limite |
 |---|---|---|---|
 | 4 | Contribuições próprias pela conta de cada integrante | README exige autoria real; este trabalho é de John com apoio de Codex | Depende das contribuições reais dos colegas; não pode ser automatizado |
-| 5 | PR com comentário e conferência antes de aprovar | Matriz de validação humana com fonte, conta, resultado e comentário; revisão solicitada ao Leo | Revisão humana pendente |
-| 6 | README para quem chega | Reescrito com objetivo, estado, organização, execução e app | Implementado como proposta |
+| 5 | PR com comentário e conferência antes de aprovar | Matriz de validação humana; Claudinne registrou no PR #12 as contas conferidas e os ajustes pedidos | Aceite do grupo pendente |
+| 6 | README para quem chega | Guia da S10 acrescentado aos objetivos, à estrutura e ao roteiro de notebooks da S5 | Implementado como proposta |
 | 7 | Dependência única e execução portável | requirements.txt central; arquivos antigos são wrappers. PDF usa fontes do ReportLab e o app é Python/HTML com API de IA configurável | Fluxo sem dependência de macOS; execução testada no Mac, não certificada em todos os sistemas |
-| 8 | Revisar documentação e frase sobre submissão | Removidas seções editoriais laterais da documentação corrente e corrigida a afirmação categórica; PDFs S5 ficam como histórico | Estado da plataforma não foi inventado |
+| 8 | Revisar documentação e frase sobre submissão | Documentos autorais, manifesto e exportador da S5 preservados após revisão de Claudinne; README indica o Adalove para conferência atual | Mudanças editoriais nos documentos da S5 dependem da revisão dos autores |
 | 9 | Consolidar duplicatas de qualidade e personas | README centraliza a leitura em uma referência de cada tema; fontes históricas preservam contribuições e o PR #11 | Parcial: fusão física e aposentadoria dos outros documentos devem ser revistas com os autores |
 | 10 | Nomes e subdivisão dos Adormecidos como decisão do grupo | Anexo A mantém as escolhas abertas e pede discussão/evidência | Pendente de deliberação real |
 | 11 | S10 por PRs de pessoas diferentes e autoria revista | Proposta sobre main oficial com créditos e anexos revistos, para peer review | Este PR é de John; PRs dos colegas dependem deles |

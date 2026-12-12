@@ -140,17 +140,32 @@ personas do PR #7. Ambos os PRs continuam sujeitos à revisão; nenhum merge foi
 Na validação do complemento, os 28 testes passaram, incluindo sete casos de integração
 contra perda de cobertura, duplicação, troca de rótulo e sobrescrita de decisão.
 
+## Qualidade e entropia do complemento
 
-## Conferências de integração
+A informação nova está concentrada neste documento e no relatório local gerado, com links
+nas entregas que dependiam dela. O documento de personas continua responsável pela descrição
+autoral; este explica sua ligação às finanças e às ações candidatas. Tabelas repetidas entre
+texto público e leitura local são intencionais, para ambos serem compreensíveis isoladamente.
+Não foi atribuída uma nota estatística de qualidade a frequência de palavras.
 
-| Dimensão | Resultado da integração histórica |
+Foram conferidos: coerência semântica dos nomes com as medianas, denominadores,
+integridade um para um, conciliação monetária, distinção entre hipótese e evidência,
+ausência de identificadores nos arquivos destinados ao PR e links internos.
+
+| Dimensão | Resultado da integração |
 |---|---|
 | Completude | Zero dos 14.753 pagantes sem segmento ou persona |
 | Validade | Zero rótulos ausentes ou fora de 0/1/2/3 |
-| Consistência | Zero divergências de renovação entre as duas frentes; proxies conciliadas ao manifesto financeiro |
-| Unicidade | Cobertura de 14.753 antes e depois, sem multiplicação de valor |
-| Temporalidade | Mesmo corte em 30/09; nenhum desfecho posterior acrescentado à segmentação |
+| Consistência | Zero divergências de renovação entre as duas frentes e zero diferenças de proxy acima de R$ 0,00000001; quatro somas econômicas fecham ao manifesto financeiro |
+| Unicidade | Zero chaves ausentes/duplicadas; cobertura de 14.753 antes e depois, sem multiplicação de valor |
+| Temporalidade | Mesmo contexto do corte em 30/09, verificado por hash; nenhum desfecho posterior foi acrescentado à segmentação |
 
-Atualização de 10/12/2026: os PRs históricos estão integrados à main oficial. Motivação, efeito incremental e calendário de próxima renovação continuam limitados pelas fontes disponíveis. O aceite desta proposta S10 depende de revisão humana.
+Os 28 testes e a reexecução idempotente passaram. O PDF financeiro atualizado foi renderizado
+em seis páginas e conferido visualmente; permanece na pasta local ignorada pelo Git.
+Permanecem explícitas as incertezas de motivação, efeito incremental, próxima renovação,
+interpretação individual e aprovação humana. Essa separação evita apresentar o complemento
+descritivo como conclusão do sistema de retenção.
 
-Fontes: [personas](personas_s5.md), [conferência](conferencia_personas_kiril_s5.md), [entrega financeira](valor_priorizacao_s5.md), [enunciado](../enunciado.md) e [decisões](../../decisoes.md). Evidências individuais ficam fora do Git.
+Fontes: [personas](personas_s5.md), [conferência](conferencia_personas_kiril_s5.md),
+[entrega financeira](valor_priorizacao_s5.md), [enunciado](../enunciado.md) e
+[decisões](../../decisoes.md). Os dados tabulares detalhados e suas evidências ficam fora do Git.

@@ -20,3 +20,9 @@ Ambiente: macOS, Python 3.14.9, scikit-learn 1.9.1, NumPy 2.5.4, pandas 3.1.0, P
 A revisão editorial conferiu repetição, dispersão e ambiguidade: o executivo concentra os achados, o método concentra as fórmulas e limites, os anexos separam decisões e revisão humana. A documentação histórica foi preservada; a fusão física de documentos semelhantes continua parcial e deve ser discutida com os autores.
 
 Permanecem os limites da matriz de Kiril e da revisão conjunta: causas das divergências, impacto da campanha sobre o uso, comparações adicionais de modelos, calibração e ganho de texto/imagem não foram demonstrados. Não declarar a entrega aprovada nem a rubrica integralmente atendida por causa destes testes.
+
+## Conferência de 12/12/2026 após a revisão de Claudinne
+
+A reprodução da S5 e a análise da S10 foram reexecutadas em uma cópia isolada do PR. Os 54 testes passaram. Os agregados anteriores foram reconciliados com a nova execução. A [comparação com a regra de vencimento](entrega_s10.md#comparação-com-a-regra-de-vencimento) entrou como evidência adicional.
+
+Os documentos da S5, o exportador histórico e o manifesto retornaram à versão da base do PR. Os três artefatos históricos bateram com seus hashes. Em pasta temporária, os dois PDFs regenerados reproduziram o texto de todas as páginas arquivadas. O registro de submissão da S5 deve ser lido com a data da etapa histórica.

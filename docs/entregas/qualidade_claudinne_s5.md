@@ -61,3 +61,7 @@ Na raiz, com o ambiente e os dados conforme README:
 Saídas ignoradas: `dados/processados/s5_claudinne/qualidade_flags.csv` e `resumo_qualidade.json`. O segundo contém contagens, fórmulas, ponte financeira e hashes das duas entradas.
 
 Validação feita em cópia isolada da main `8d40886`, sem modificar a cópia de trabalho de outra sessão. Ambiente usado: Python 3.14, pandas 3.1.1, numpy 2.5.4, pyarrow 26.0.1. A preparação passou com suas âncoras e hashes. Os 24 testes passaram (16 existentes e oito novos), incluindo regressões de duplicidade, ausência financeira e interpretação do freemium. Três contas foram conferidas diretamente em usuários e pagamentos: exclusão de testes e proxies bruta/líquida conciliadas. Identificadores dessas conferências permanecem apenas na saída local privada.
+
+## Revisão editorial e entropia
+
+Informação agregada concentrada neste documento; README aponta para ele e o script mantém as regras executáveis. Foram conferidos denominadores, distinção entre sinal/erro, cobertura, unidades monetárias, autoria e ausência de dados individuais nos arquivos de publicação. A repetição das contagens entre resumo local e documento é intencional para reprodução e leitura independente; não foi atribuída pontuação estatística à frequência de palavras. A revisão técnica delegada por John foi concluída na consolidação S5. Não se atribui aceite autoral a Claudinne. A integração à main continua sujeita à aprovação externa exigida pelo GitHub.
