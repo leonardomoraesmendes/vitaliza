@@ -1,6 +1,6 @@
 """Reproduz as frentes S5 a partir do data room local, sem publicar dados.
 
-Requer requirements-revisao-kiril.txt. Limita threads para reprodução do K-means.
+Requer requirements.txt. Limita threads para reprodução do K-means.
 """
 from pathlib import Path
 import os
@@ -9,7 +9,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1]
 STEPS=[['preparar_diagnostico_s5.py'],['checagens_qualidade_s5.py'],
-       ['valor_priorizacao_s5.py'],['clusterizacao_s5.py','--k','4'],
+       ['valor_priorizacao_s5.py'],['exploracao_assinantes_s5.py'],['clusterizacao_s5.py','--k','4'],
        ['levantar_personas_s5.py'],['calcular_risco_janela_s5.py'],
        ['conferir_12_registros_s5.py'],['conferir_96_registros_s5.py'],
        ['revisar_personas_kiril_s5.py','--amostras-seeds'],

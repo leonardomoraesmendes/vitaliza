@@ -1,0 +1,15 @@
+variavel,regra,linhas
+taxa_dias_ativos_90d,"taxa por exposição: dias ativos / min(90, cadastro + 1)",2784
+posts_por_90d,"taxa por exposição: posts_90d / min(90, cadastro + 1) × 90",2784
+variacao_treinos_30d,"conta com menos de 60 dias: neutra (0), janela anterior incompleta",1938
+recencia_dias,"ausente (sem treino em 2026) = 273 dias, limite inferior",177
+min_por_treino_90d,"ausente (zero treino em 90d) = mediana 43.424, valor neutro",759
+proporcao_video_90d,"ausente (zero treino em 90d) = mediana 0.283, valor neutro",759
+taxa_dias_ativos_90d,corte nos percentis 1 e 99,146
+min_por_treino_90d,corte nos percentis 1 e 99 após log1p,296
+recencia_dias,corte nos percentis 1 e 99 após log1p,138
+variacao_treinos_30d,corte nos percentis 1 e 99,261
+proporcao_video_90d,corte nos percentis 1 e 99,0
+posts_por_90d,corte nos percentis 1 e 99 após log1p,148
+seguidores_corte,corte nos percentis 1 e 99 após log1p,102
+tempo_assinatura_dias,corte nos percentis 1 e 99 após log1p,250

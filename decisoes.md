@@ -190,3 +190,18 @@ Autoria original de Claudinne; ajustes técnicos por Codex a pedido de John. Det
 John autorizou revisar, aprovar tecnicamente e resolver as pendências da S5; posteriormente limitou a conclusão ao GitHub, sem submissão ao curso. A revisão está em `docs/entregas/revisao_final_s5.md`. Mantidos os quatro nomes como rótulos de trabalho, sem subdividir Adormecidos. Percentuais temáticos são resultados do classificador reproduzido, sem validação de motivação individual e fora das conclusões executivas. A decisão não representa assinatura autoral dos colegas.
 
 Corrigido o cenário de aniversário no revisor para planos anuais; acrescido modo de amostras por seeds; preservada a sequência da varredura de k para a estabilidade reproduzível. Nenhuma mudança em dados/brutos, nenhuma lista de CRM e nenhuma mensagem de retenção enviada. A aprovação formal dos PRs de John segue a regra externa de outro revisor; não foi contornada.
+
+
+## Complemento técnico proposto em 10/12/2026 - case V1
+
+Preparado por Codex a pedido de John, a partir da main oficial. Não é ata de decisões coletivas. Preparação, regras, partições e materiais originais da S5 preservados.
+
+| Data | Frente | Natureza | Registro | Efeito e estado |
+|---|---|---|---|---|
+| 10/12/2026 | Referência | Confirmação de John | Usar case V1, 14.753 pagantes e CAC R$ 118 | Não há pendência de escolher versão do enunciado |
+| 10/12/2026 | Exploração | Complemento técnico | Ler distribuições originais, ausências, extremos, categorias e correlações antes do K-Means | Algoritmo e dimensões de Leonardo preservados; interpretação humana pendente |
+| 10/12/2026 | App | Correção técnica | Incluir persona, score, atividades e tempo de assinatura no briefing | Oferta e texto aguardam revisão humana |
+| 10/12/2026 | Público | Limite exposto | 75 de 736 elegíveis herdados têm pelo menos 90 dias de assinatura | Nenhum filtro novo aplicado sem decisão e recálculo |
+| 10/12/2026 | Revisão | Sugestão compartilhada por John | Kiril sugeriu discussão conjunta no sábado para evitar fragmentação | Proposta de formato; não registra reunião ou aceite realizados |
+
+Pendências e evidências: docs/entregas/revisao_conjunta_s10.md.

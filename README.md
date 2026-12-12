@@ -8,6 +8,16 @@ A Vitaliza é um app brasileiro de treino (fictício) com modelo freemium: 64.94
 
 O case pede um sistema que responda **quem vai sair, em quem vale a pena agir, com qual mensagem e quanto isso rende**.
 
+## Semana 10 — proposta para revisão
+
+A S10 usa o enunciado V1. Consulte o [executivo de duas páginas](saidas/s10/Executivo_Vitaliza.pdf), o [deck](saidas/s10/Board_Vitaliza.pdf), o [método](saidas/s10/anexos/Metodo_e_evidencias.pdf) e a [planilha de ROI](saidas/s10/anexos/ROI_Vitaliza.xlsx). O [guia da entrega](docs/entregas/entrega_s10.md) reúne as evidências e instruções. As decisões pendentes de público, oferta e limiar estão na [revisão conjunta](docs/entregas/revisao_conjunta_s10.md).
+
+Use Python 3.14 e instale `requirements.txt` no ambiente virtual. Com os originais autorizados em `dados/brutos/`, rode `python src/reproduzir_entrega_s10.py` na raiz. O clone precisa conter o histórico consultado pela S5. A reprodução integrada atual usa os arquivos tabulares e dispensa a extração dos heatmaps.
+
+Após a reprodução, `python app/app_vitaliza.py` abre a interface e a API locais. A geração de mensagens requer uma API compatível com chat completions configurada por `VITALIZA_LLM_URL` e `VITALIZA_LLM_MODELO`. O app usa os perfis gerados na pasta de dados ignorada pelo Git. As decisões de contato e o texto gerado passam por revisão humana.
+
+As seções da S5 abaixo documentam a etapa histórica. Para confirmar o estado atual da submissão, consulte o Adalove.
+
 ## Objetivos
 
 | # | Pergunta de negócio | Técnica |
