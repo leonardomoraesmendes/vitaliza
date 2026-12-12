@@ -195,7 +195,10 @@ cada pessoa recebeu.
 - SHA-256 PDF de 96, v2 (`sumario_executivo_amostra_96_registros_v2.pdf`): `e8b53b8946a4014f56888b73bc786228deac41bd033ce3cdcc56e7049062ec69`.
 - `Personas Vitaliza – rascunho.pdf` também está superado: traz R$ 9,8 mil no cenário de aniversários; o valor correto é R$ 9.539,30 (`personas_s5.md`).
 
-Em um ambiente isolado, com as bases originais montadas conforme o README:
+**Reprodução histórica (v1).** O comando abaixo é o executado na revisão, com os PDFs da v1. Para
+conferir a versão vigente, informe em `--pdf-12` e `--pdf-96` os arquivos
+`sumario_executivo_conferencia_v2.pdf` e `sumario_executivo_amostra_96_registros_v2.pdf`, que trazem
+as mesmas 12 e 96 pessoas. Em um ambiente isolado, com as bases originais montadas conforme o README:
 
 ```sh
 python3 -m venv .venv
