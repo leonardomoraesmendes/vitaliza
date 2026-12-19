@@ -131,87 +131,74 @@ Depois da reprodução, `python app/app_vitaliza.py` abre uma interface local: c
 
 A geração de mensagens precisa de uma API de chat. O app usa `VITALIZA_LLM_URL` e `VITALIZA_LLM_MODELO`, se estiverem definidas; senão, `GEMINI_API_KEY` ou `OPENAI_API_KEY`. O texto gerado é só um rascunho: a decisão de contato e o envio ficam com uma pessoa. Detalhes no [guia da S10](docs/entregas/entrega_s10.md).
 
-## Estrutura
+## Estrutura do repositório
 
 ```
 vitaliza-grupo-01/
-├── AGENTS.md           regras do projeto para pessoas e agentes de IA
-├── CLAUDE.md           aponta para AGENTS.md
-├── decisoes.md         registro de decisões de tratamento e premissas
-├── docs/               enunciado e dicionário de dados (PDF oficial + .md para agentes)
-├── dados/              fora do repositório (ver abaixo)
-│   ├── brutos/         só leitura: 12 arquivos + heatmaps_90d/
-│   └── processados/    tabelas intermediárias geradas por código
-├── notebooks/          exploração e análises
-├── src/                código reutilizável
-└── saidas/             gráficos, tabelas e apresentações
+├── README.md
+├── AGENTS.md          regras de trabalho para pessoas e agentes de IA (CLAUDE.md aponta para ele)
+├── decisoes.md        cada tratamento de dado e cada decisão do grupo, com data, critério e linhas afetadas
+├── docs/
+│   ├── enunciado.md, dicionario_dados.md    versões em Markdown dos PDFs oficiais, que estão ao lado
+│   └── entregas/      método e evidências de cada frente
+├── dados/             fora do Git
+│   ├── brutos/        os 12 arquivos originais e os heatmaps, só leitura
+│   ├── processados/   tabelas intermediárias geradas pelo código
+│   └── saidas/        resultados locais que contêm dados individuais
+├── notebooks/         01 a 09: o raciocínio de cada análise, publicado sem saídas
+├── src/               limpeza, métricas, segmentação, modelo e geração dos documentos
+├── app/               consulta de risco por assinante e rascunho de mensagem
+├── tests/             testes das regras de negócio e do código de apoio
+├── saidas/
+│   ├── executivo/     relatório executivo: a entrega
+│   ├── deck/          deck ao Conselho: a entrega
+│   ├── s10/           versão anterior da entrega, com os anexos de método e de exploração
+│   └── s5/            entrega parcial da semana 5
+└── .github/           modelos de issue e de PR, donos das frentes e verificações automáticas
 ```
 
-**Regra central: o bruto nunca é editado.** `dados/brutos/` é somente leitura no sistema de arquivos. Toda limpeza gera um arquivo novo em `dados/processados/`, por código versionado, e toda decisão vai para `decisoes.md`.
+## Como o trabalho é feito
 
-## Entregas
+**Qualidade antes de conclusão.** Cada arquivo passou pelas cinco dimensões de qualidade (completude, validade, consistência, unicidade e temporalidade) antes de qualquer análise. Os problemas que mais distorcem os números são poucos, e todos são tratados no código:
+
+- `pagamentos.csv` mistura dois formatos de valor e dois fusos horários, e tem 1.941 cobranças aprovadas em duplicidade; o faturamento usa só cobranças aprovadas.
+- As 60 contas de teste da própria empresa (e-mail `@vitaliza.com.br`) ficam fora de toda contagem.
+- `assinaturas.csv` é um retrato de 01/10/2026; a situação numa data passada sai de `eventos_assinatura.csv`.
+- Nos treinos, o Garmin grava em UTC e o app em horário de Brasília; sem corrigir isso, 9.383 treinos duplicados ficam invisíveis.
+- Nenhuma análise usa dado posterior a 30/09/2026, para que o modelo não aprenda com o futuro.
+
+A lista completa, com critérios e linhas afetadas, está em [`decisoes.md`](decisoes.md); as regras de análise estão no [`AGENTS.md`](AGENTS.md).
+
+**Toda mudança passa por revisão.** Cada tarefa nasce de uma issue, com pergunta, arquivos, regras, saída e critério de pronto. A mudança entra por pull request, com a aprovação de um colega e a verificação automática de higiene: notebook sem saída, nada de `dados/` no Git e nenhum arquivo acima de 5 MB. Outra verificação roda os testes em macOS, Linux e Windows.
+
+## Apêndice: frentes e entregas anteriores
+
+### Quem responde por cada frente
+
+| Frente | Dono | Revisor | Onde ler |
+|---|---|---|---|
+| Qualidade, exploração e clusterização | Leonardo | Kiril | [Clusterização](docs/entregas/clusterizacao_s5.md); notebooks 01 a 06 e [08](notebooks/08_clusterizacao.ipynb); [exploração visual](saidas/s10/anexos/exploracao/Exploracao_visual.html) |
+| Personas | Kiril | Leonardo | [Personas](docs/entregas/personas_s5.md); [conferência](docs/entregas/conferencia_personas_kiril_s5.md); [revisão](docs/entregas/revisao_qualidade_personas_kiril_s5.md); [personas e valor](docs/entregas/integracao_personas_s5.md) |
+| Checagens de qualidade | Claudinne | John | [Qualidade e metodologia](docs/entregas/qualidade_metodologia_s5.md); [checagens](docs/entregas/qualidade_claudinne_s5.md) |
+| Preparação, diagnóstico, valor e modelo | John | Claudinne | [Valor e priorização](docs/entregas/valor_priorizacao_s5.md); [guia da S10](docs/entregas/entrega_s10.md); [churn e valor por segmento](docs/entregas/churn_valor_segmentos_s10.md); [validação técnica](docs/entregas/validacao_tecnica_s10.md); notebooks [07](notebooks/07_preparacao_diagnostico_john.ipynb) e [09](notebooks/09_entrega_s10.ipynb); [app](app/) |
+| Documentos coletivos | Todos | Qualquer integrante | Executivo; deck; [retorno por grupo de risco](docs/entregas/retorno_grupos_s5.md); [plano de intervenção](docs/entregas/plano_intervencao.md); [`decisoes.md`](decisoes.md) |
+
+O arquivo [`.github/CODEOWNERS`](.github/CODEOWNERS) aplica esse mapa nos pull requests.
+
+### Achados de qualidade nos notebooks
 
 | Notebook | Pergunta | Resultado |
 |---|---|---|
-| [`01_pagantes_ativos`](notebooks/01_pagantes_ativos.ipynb) | Pagantes ativos no corte | 14.753 (bate com o enunciado) |
-| [`02_qualidade_onboarding`](notebooks/02_qualidade_onboarding.ipynb) | Completude do `onboarding.csv` | ~30% sem objetivo na prática (8,6% nulo + 21,5% sem conteúdo) |
-| [`03_qualidade_atividades`](notebooks/03_qualidade_atividades.ipynb) | Validade de distância e duração em `atividades.parquet` | 999 distâncias impossíveis pelo ritmo; 3.649 durações zero |
-| [`04_consistencia_atividades`](notebooks/04_consistencia_atividades.ipynb) | `tipo` em português e inglês | 11 valores → 7 tipos; inglês só no app, desde 15/04/2026 |
-| [`05_temporalidade_uso_mensal`](notebooks/05_temporalidade_uso_mensal.ipynb) | Mês sem treino em 2025 × 2026 | Ausente em 2025, zero em 2026: média cai de 265 para 118 min só pela mudança de registro |
-| [`06_unicidade_atividades`](notebooks/06_unicidade_atividades.ipynb) | Treinos que chegam pelo app e pelo relógio | 9.383 pares (5.199 garmin + 4.184 apple_health), só visíveis com o fuso do garmin corrigido |
+| [`01_pagantes_ativos`](notebooks/01_pagantes_ativos.ipynb) | Quantos pagantes ativos havia no corte? | 14.753, igual ao enunciado |
+| [`02_qualidade_onboarding`](notebooks/02_qualidade_onboarding.ipynb) | Quanto do cadastro está vazio? | Cerca de 30% sem objetivo na prática: 8,6% nulos e 21,5% preenchidos sem conteúdo |
+| [`03_qualidade_atividades`](notebooks/03_qualidade_atividades.ipynb) | Distância e duração dos treinos são válidas? | 999 distâncias impossíveis pelo ritmo e 3.649 durações zero |
+| [`04_consistencia_atividades`](notebooks/04_consistencia_atividades.ipynb) | O tipo de treino é escrito sempre igual? | 11 valores para 7 tipos; o inglês vem só do app, desde 15/04/2026 |
+| [`05_temporalidade_uso_mensal`](notebooks/05_temporalidade_uso_mensal.ipynb) | Mês sem treino é registrado igual em 2025 e 2026? | Não: linha ausente em 2025, linha zerada em 2026; só isso derruba a média de 265 para 118 minutos |
+| [`06_unicidade_atividades`](notebooks/06_unicidade_atividades.ipynb) | Há treinos que chegam duas vezes? | 9.383 pares de relógio e cópia no app, visíveis só com o fuso do Garmin corrigido |
 
-## Contribuição de John — Semana 5
+### Entregas anteriores
 
-Após gerar as saídas localmente, a preparação e o diagnóstico estarão em `dados/saidas/s5_john/sintese_para_relatorio.md`, com método completo em `dados/saidas/s5_john/diagnostico.md`. Esses arquivos não são versionados.
-O ponto de entrada para estudo é [`notebooks/07_preparacao_diagnostico_john.ipynb`](notebooks/07_preparacao_diagnostico_john.ipynb).
+O executivo e o deck substituem as versões anteriores, que ficam no repositório como histórico.
 
-Para reproduzir, na raiz: `python src/preparar_diagnostico_s5.py`.
-Verificação das regras: `python -m unittest discover -s tests -v`.
-
-- `dados/processados/s5_john/base_clusterizacao.csv`: 14.753 pagantes, chave `user_id` e variáveis candidatas; tratar ausências e selecionar/padronizar variáveis antes do agrupamento.
-- `dados/processados/s5_john/base_assinantes_corte.csv`: contexto complementar, valores descritivos e alertas de conciliação.
-- `dados/processados/s5_john/painel_churn_mensal.parquet`: exposições históricas, uso anterior e desfecho dentro da cobertura; não concatenar como se cada linha fosse uma pessoa distinta.
-- `dados/saidas/s5_john/`: tabelas agregadas, quatro gráficos e dicionário das variáveis. Assim como os arquivos individuais, essas saídas são ignoradas no Git.
-
-Os resultados não incluem clusters, previsão futura, uplift ou ROI. O PDF de leitura, quando exportado, acompanha a síntese e não substitui as tabelas e o método.
-
-## Valor e priorização, responsabilidade transferida para John
-
-Em 03/11/2026, John informou a saída de Marcela do curso e assumiu sua entrega. Os encaminhamentos da S5 associavam essa frente a valor e priorização. O escopo adotado cobre contribuição por plano/canal, custos e limites do CRM, cenários de equilíbrio e critérios para integrar os clusters. Não foi localizada uma rubrica original mais detalhada dessa frente.
-
-**Status em 03/11/2026:** preparação da frente financeira concluída por John, com 16 testes aprovados e três conferências diretas de pagamentos. [Escopo, responsabilidades e instruções para o grupo](docs/entregas/valor_priorizacao_s5.md).
-
-Reprodução, após a preparação da base: `python src/valor_priorizacao_s5.py`. Leitura: `dados/saidas/s5_valor_priorizacao/John_Valor_Priorizacao_S5.md`; integração ao texto coletivo: `sintese_para_relatorio.md` na mesma pasta. O PDF sai com `python src/exportar_valor_s5.py`, também chamado pela reprodução completa.
-
-Bases individuais, relatórios, auditoria e tabelas permanecem em `dados/`, ignorado no Git, conforme a revisão do grupo no PR #4. O GitHub concentra código, decisões, instruções e o registro da transferência de responsabilidade. Os cenários distinguem contribuição equivalente da carteira de valor incremental de uma intervenção. A integração descritiva dos segmentos e personas está disponível no complemento abaixo; efeito das ações, elegibilidade e priorização individual permanecem necessários para consolidar a decisão de retenção.
-
-## Personas de Kiril — revisão para o grupo
-
-[Personas revisadas](docs/entregas/personas_s5.md), com autoria de Kiril preservada,
-e [conferência técnica](docs/entregas/conferencia_personas_kiril_s5.md), preparada a pedido de John.
-As 1.836 comparações das mesmas 108 pessoas foram reproduzidas dentro das tolerâncias;
-as hipóteses de ação e a classificação temática continuam sujeitas à revisão do grupo.
-A reprodução fixa o commit de clusterização de Leonardo do PR #5, ainda em revisão.
-Código e instruções públicos; PDFs originais, identificadores e evidências individuais permanecem em `dados/`, fora do Git.
-[Revisão de qualidade e entropia editorial](docs/entregas/revisao_qualidade_personas_kiril_s5.md).
-
-**Complemento de 07/11:** [compatibilidade e entregas dependentes](docs/entregas/integracao_personas_s5.md).
-Após executar a revisão e a frente financeira, `python src/complementar_entregas_personas_s5.py`
-liga os 14.753 pagantes às personas em uma base separada, concilia a contribuição econômica e
-acrescenta o contexto às sínteses financeira e diagnóstica. Os resultados detalhados ficam em
-`dados/saidas/s5_integracao_personas/`; sete novos testes verificam a integração, totalizando 28.
-Briefings de mensagem são rascunhos condicionais, sem decisão de contato ou envio.
-
-## Clusterização de Leonardo — Semana 5
-
-Os 14.753 pagantes no corte se dividem em quatro segmentos de comportamento: Distantes (18,9%), Engajados em casa (29,2%), Engajados ao ar livre (32,5%) e Recém-chegados (19,4%). Os nomes são provisórios; as personas são da frente de Kiril. Um dado que não entrou no agrupamento valida o resultado: 57,5% dos Distantes já desligaram a renovação, contra 3% a 8% nos demais segmentos. [Método, tabela comparativa e limitações](docs/entregas/clusterizacao_s5.md); roteiro de estudo em [`notebooks/08_clusterizacao.ipynb`](notebooks/08_clusterizacao.ipynb).
-
-Para reproduzir, depois da preparação de John: `python src/clusterizacao_s5.py --k 4`. A atribuição `user_id` → segmento fica em `dados/processados/s5_leo/segmentos.csv`, fora do Git.
-
-## Checagens de Claudinne — Semana 5
-
-A entrega de Claudinne recebeu revisão técnica: regras e fórmulas das bases derivadas conferidas, com 14.753 pagantes preservados e alertas separados de erros comprovados. [Método, resultados e ajustes da revisão](docs/entregas/qualidade_metodologia_s5.md). Após a preparação de John: `python src/checagens_qualidade_s5.py`. Flags individuais e resumo ficam em `dados/processados/s5_claudinne/`, fora do Git. A versão revisada permanece sujeita à revisão autoral e do grupo.
-
-## Pacote coletivo da Semana 5
-
-[Entrega coletiva e reprodução](docs/entregas/entrega_coletiva_s5.md): apresentação executiva de três slides, relatório de cinco páginas e quatro cartões de persona em `saidas/s5/`. Revisão técnica integrada por delegação de John, com autoria das frentes preservada. A reprodução completa usa `python src/reproduzir_entrega_s5.py`. [Validação e limites](docs/entregas/revisao_final_s5.md). Preparado para o GitHub; não submetido à plataforma do curso.
+- **Semana 10, primeira versão:** [guia](docs/entregas/entrega_s10.md), [executivo](saidas/s10/Executivo_Vitaliza.pdf), [deck](saidas/s10/Board_Vitaliza.pdf), [método e evidências](saidas/s10/anexos/Metodo_e_evidencias.pdf), [decisões pendentes da época](docs/entregas/revisao_conjunta_s10.md) e anexos [A](docs/entregas/anexo_a_decisoes_s10.md) e [B](docs/entregas/anexo_b_ia_s10.md). A planilha `saidas/s10/anexos/ROI_Vitaliza.xlsx` guarda a simulação do piloto com Recém-chegados, que a proposta atual substituiu.
+- **Semana 5, entrega parcial:** [pacote coletivo](docs/entregas/entrega_coletiva_s5.md), com apresentação, relatório e cartões de persona em `saidas/s5/`, e [validação e limites](docs/entregas/revisao_final_s5.md). Os nomes de segmento usados ali são anteriores aos definidos em 13/12/2026.
