@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 
 def gerar(cliente, *, simulacao=False):
     porta = int(os.environ.get("VITALIZA_PORTA_LLM", "51387"))
-    from ofertas import INSTRUCOES, oferta_do_perfil
+    from ofertas import INSTRUCOES, TOM, oferta_do_perfil
     oferta = oferta_do_perfil(cliente)
     if oferta is None:
         raise ValueError("Perfil fora do envio.")
@@ -31,7 +31,7 @@ def gerar(cliente, *, simulacao=False):
     contexto["grupo_de_risco"] = cliente["grupo"]
     entrada = ("Contexto estruturado para orientar o texto (não reproduzir score ou números): "
                + json.dumps(contexto, ensure_ascii=False)
-               + ". " + INSTRUCOES[oferta])
+               + ". " + " ".join(filter(None, [TOM.get(cliente['persona']), INSTRUCOES[oferta]])))
     mensagens = [{"role": papel, "content": texto} for papel, texto in
                  [("system", sistema), *exemplos, ("user", entrada)]]
     endpoint_openai = "https://api.openai.com/v1/chat/completions"

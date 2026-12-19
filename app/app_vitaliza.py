@@ -46,7 +46,7 @@ def pode_gerar(cliente):
 
 def generate(cliente, motor):
     if not pode_gerar(cliente):
-        raise ValueError('Contato bloqueado na política do piloto.')
+        raise ValueError('Contato bloqueado pelo plano de intervenção para este grupo.')
     from inferencia import gerar
     return gerar(cliente, simulacao=True) if DEMO_SINTETICA else gerar(cliente)
 
