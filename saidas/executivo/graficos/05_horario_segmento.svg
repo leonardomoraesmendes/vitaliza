@@ -87,9 +87,12 @@
 					</g>
 				</g>
 			</g>
-			<text x="300" y="168" style="font-family: Vera; font-size: 8px;fill: rgb(60%,66%,62%); stroke:none;" transform="translate(0,336) scale(1,-1)">■ manhã</text>
-			<text x="365" y="168" style="font-family: Vera; font-size: 8px;fill: rgb(85%,76%,47%); stroke:none;" transform="translate(0,336) scale(1,-1)">■ almoço</text>
-			<text x="430" y="168" style="font-family: Vera; font-size: 8px;fill: rgb(7%,40%,30%); stroke:none;" transform="translate(0,336) scale(1,-1)">■ fim do dia</text>
+			<rect x="300" y="167" width="8" height="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,66%,62%); fill-rule: evenodd;"/>
+			<text x="311" y="168" style="font-family: Vera; font-size: 8px;fill: rgb(8%,21%,18%); stroke:none;" transform="translate(0,336) scale(1,-1)">manhã</text>
+			<rect x="365" y="167" width="8" height="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(85%,76%,47%); fill-rule: evenodd;"/>
+			<text x="376" y="168" style="font-family: Vera; font-size: 8px;fill: rgb(8%,21%,18%); stroke:none;" transform="translate(0,336) scale(1,-1)">almoço</text>
+			<rect x="430" y="167" width="8" height="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(7%,40%,30%); fill-rule: evenodd;"/>
+			<text x="441" y="168" style="font-family: Vera; font-size: 8px;fill: rgb(8%,21%,18%); stroke:none;" transform="translate(0,336) scale(1,-1)">fim do dia</text>
 		</g>
 	</g>
 </svg>

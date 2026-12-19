@@ -1,39 +1,47 @@
-<svg width="880" height="96" preserveAspectRatio="xMinYMin meet" viewBox="0 0 880 96" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+<svg width="880" height="110" preserveAspectRatio="xMinYMin meet" viewBox="0 0 880 110" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
 	<title>...</title>
 	<desc>...</desc>
 	<clipPath id="clip">
-		<rect x="0" y="0" width="880" height="96"/>
+		<rect x="0" y="0" width="880" height="110"/>
 	</clipPath>
-	<g id="group" transform="scale(1,-1) translate(0,-96)" style="clip-path: url(#clip)">
+	<g id="group" transform="scale(1,-1) translate(0,-110)" style="clip-path: url(#clip)">
 		<g transform="">
-			<text x="0" y="84" style="font-family: DejaVu Sans, Verdana, sans-serif; font-weight: bold; font-size: 10px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,168) scale(1,-1)">AUC do modelo no teste de 01/08/2026</text>
+			<text x="0" y="98" style="font-family: DejaVu Sans, Verdana, sans-serif; font-weight: bold; font-size: 10px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,196) scale(1,-1)">AUC do modelo no teste de 01/08/2026</text>
 			<g transform="">
 				<g transform="">
-					<rect x="215.0" y="13.333333333333332" width="442.93497049940765" height="21.333333333333332" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
-					<rect x="215.0" y="45.333333333333336" width="508.3333333333335" height="21.333333333333336" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+					<rect x="215.0" y="12.333333333333334" width="342.4346631143047" height="17.333333333333336" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+					<rect x="215.0" y="38.333333333333336" width="442.93497049940765" height="17.333333333333336" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+					<rect x="215.0" y="64.33333333333333" width="508.3333333333335" height="17.33333333333333" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
 					<g transform="">
-						<g transform=" matrix(1,0,0,1,661.93497,24)">
+						<g transform=" matrix(1,0,0,1,561.434663,21)">
+							<text x="0.0" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">0,61</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,661.93497,47)">
 							<text x="0.0" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">0,79</text>
 						</g>
-						<g transform=" matrix(1,0,0,1,727.333333,56)">
+						<g transform=" matrix(1,0,0,1,727.333333,73)">
 							<text x="0.0" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">0,91</text>
 						</g>
 					</g>
 				</g>
 				<g transform="">
 					<g transform="">
-						<path d="M 215,8 L 215,72 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 215,8 L 215,86 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
 					</g>
 					<g transform="">
 						<path d="M 215,8 L 210,8 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
-						<path d="M 215,40 L 210,40 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
-						<path d="M 215,72 L 210,72 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 215,34 L 210,34 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 215,60 L 210,60 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 215,86 L 210,86 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
 					</g>
 					<g transform="">
-						<g transform=" matrix(1,0,0,1,210,24)">
+						<g transform=" matrix(1,0,0,1,210,21)">
+							<text x="-127.27001953125001" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">Só os mensais que renovam</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,210,47)">
 							<text x="-101.75976562500001" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">Só quem ainda renova</text>
 						</g>
-						<g transform=" matrix(1,0,0,1,210,56)">
+						<g transform=" matrix(1,0,0,1,210,73)">
 							<text x="-84.74414062500001" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">Todos os pagantes</text>
 						</g>
 					</g>

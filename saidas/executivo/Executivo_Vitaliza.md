@@ -12,6 +12,8 @@ Quem não treinou no mês anterior saiu mais: 11,2% contra 4,0% entre quem fez o
 
 ![Churn em 2026 pelo uso no mês anterior](graficos/02_churn_uso_anterior.svg)
 
+Com a contribuição média de R$ 23 por mês e o churn de 2026, cada assinante vale cerca de R$ 352 (LTV sem desconto no tempo), 2,98 vezes o custo de aquisição de R$ 118.
+
 ## 2. Quatro segmentos
 
 **A carteira se divide em quatro padrões de uso: dois engajados, que se distinguem pelo meio de treino, um de quem quase não treina e um de quem acabou de chegar.**
@@ -69,6 +71,8 @@ O segmento de setembro usa só o comportamento até 31/08, para não classificar
 
 **Prever quem vai sair já funciona; saber o que faz a pessoa ficar ainda não.** O modelo com a renovação desligada identificou 1.046 das 1.469 saídas em 60 dias a partir de 01/08/2026 com 2.640 alertas (AUC de 0,91; 0,79 entre quem ainda renova). Mas, na campanha de agosto, a taxa de saída em 30 dias do desafio (5,15%) não se distinguiu da do controle (5,45%). Prever o risco não mostra que um contato evita a saída.
 
+**O alerta separa pouco entre os mensais e não chega aos anuais.** Entre os mensais que ainda renovam, 15,6% dos alertados saíram em 60 dias, contra 11,1% do grupo (AUC de 0,613). A AUC de 0,79 entre quem renova mede, em boa parte, o modelo separar mensais de anuais. Os anuais que renovam não recebem nenhum alerta, e 99 deles saíram no mesmo período. O alerta serve para escolher quem entra no teste, não para prometer quem sairia.
+
 ## 5. Grupos de risco e retorno
 
 **A renovação desligada é a primeira divisão: quem desligou vai para recuperação; quem ainda renova, para prevenção.** 2.255 pagantes estavam com a renovação desligada em 30/09/2026. Entre quem renova, o modelo aponta 2.071 em risco, o grupo de maior contribuição média por pessoa (R$ 32,28 por mês).
@@ -85,6 +89,8 @@ O segmento de setembro usa só o comportamento até 31/08, para não classificar
 ![Pagantes por grupo de risco](graficos/06_grupos_risco.svg)
 
 **A prevenção barata se paga com ganho pequeno; a recuperação ainda é aprendizado.** O desafio de treino para 1.564 pessoas em risco custa R$ 447 e empata com 0,3 ponto de permanência; com o ganho de 30 dias visto em agosto (+2,1 p.p., intervalo de 95% de −1,7 a 6,0), rende R$ 2.795 somando os três meses seguintes e se paga em 0,4 mês. O convite por WhatsApp a 1.395 anuais que desligaram rende R$ 1.552 se repetir o ganho de e-mail e push, que não é diferente de zero. O atendimento humano a 150 anuais custa R$ 3.288 e serve para medir o efeito. Juntas, as três ações custam R$ 4.721 em uma rodada e deixam um saldo estimado de R$ 1.060, somando a contribuição de quem fica por 3 meses (permanência) ou 12 (religação do anual), com o ganho visto em 30 dias; o conjunto se paga em 7,0 meses. No pior caso, com o cupom resgatado por todos e o mês grátis dado a todos os atendidos, o mês custa R$ 19.068, 48% do orçamento de CRM. Os ganhos de agosto são hipóteses a confirmar com grupo de controle.
+
+**Proposta ao Conselho: aprovar uma rodada de teste de R$ 4.721, sem ampliar antes da primeira leitura.** O saldo depende do WhatsApp, cujo ganho não se distingue de zero; sem ele, a rodada fica em R$ −1.478.
 
 ## 6. O que fazer agora
 
@@ -118,3 +124,5 @@ Os chamados de suporte ficam fora do agrupamento: 96,1% dos pagantes não abrira
 **Os segmentos são estáveis, com fronteiras suaves.** Os grupos se repetem quase iguais quando os dados são reamostrados (concordância média de 0,99 em 1), mas a silhueta é de 0,17.
 
 **Renovação desligada: 2.250 ou 2.255.** O primeiro número, por segmento, vem do retrato de assinaturas.csv em 01/10; o segundo, dos grupos de risco, vem dos eventos até 30/09, que não usam informação posterior ao corte.
+
+**Uso de IA.** Agentes de programação (Claude Code) escreveram scripts, testes e rascunhos de texto a partir das issues; todo número sai de script versionado, todo PR precisou da aprovação de um integrante, e decisão só vale com registro do grupo em decisoes.md. No app, um modelo de linguagem escreve o rascunho do convite do desafio, sem enviar nada e sem citar score, risco ou desconto; a qualidade do texto ainda não foi avaliada.
