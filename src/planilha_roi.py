@@ -462,6 +462,10 @@ def ltv(aba, r, grupos):
     linha_de(aba, fim + 4, ["O churn do plano é a leitura principal: o grupo em risco é todo mensal, que sai mais que a média."])
     linha_de(aba, fim + 5, ["Atenção: o risco é de 60 dias. Quem desligou a renovação e vence depois desse prazo aparece com risco "
                             "perto de zero, mas sai na renovação se não religar."])
+    linha_de(aba, fim + 6, ["O LTV em risco é a perda esperada (LTV × chance de saída em 60 dias), não receita garantida. Nos anuais, "
+                            "o churn de 3,3% ao mês equivale a cerca de 30 meses de permanência."])
+    linha_de(aba, fim + 7, ["O churn médio é a média simples dos meses (6,62%); o churn por plano é saídas ÷ expostos, "
+                            "que na base toda dá 6,61%."])
     larguras(aba, [44, 14, 20, 20, 16, 18, 24, 22])
 
 
