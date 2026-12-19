@@ -2,4 +2,4 @@
 
 O app usa persona, risco, atividade e tempo de assinatura no briefing de um desafio guiado. O texto evita promessas de resultado e omite o score. A geração fica restrita ao grupo Convite.
 
-A configuração está em docs/entregas/entrega_s10.md. O exemplo de execução e seu limite estão em docs/entregas/validacao_tecnica_s10.md. A avaliação da qualidade da mensagem e a decisão sobre a oferta seguem pendentes.
+O público, a oferta, o tom por segmento e o custo de IA de cada ação estão no plano de intervenção, docs/entregas/plano_intervencao.md. A configuração do app está em docs/entregas/entrega_s10.md, e o exemplo de execução e seu limite, em docs/entregas/validacao_tecnica_s10.md. Seguem pendentes a avaliação da qualidade da mensagem e a oferta do WhatsApp para quem desligou a renovação e vence depois.

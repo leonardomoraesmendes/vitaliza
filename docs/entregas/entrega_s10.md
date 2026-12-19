@@ -1,15 +1,15 @@
 # Entrega S10 — proposta sobre o case V1
 
-A S10 usa o [enunciado V1](../enunciado.md) e o retrato de 14.753 pagantes ativos em 30/09/2026. A análise compara formas de prever a saída e simula o resultado econômico de diferentes ofertas. A escolha do público e da intervenção segue [pendente](revisao_conjunta_s10.md).
+A S10 usa o [enunciado V1](../enunciado.md) e o retrato de 14.753 pagantes ativos em 30/09/2026. A análise compara formas de prever a saída e simula o resultado econômico de diferentes ofertas. O público e a intervenção foram decididos pelo grupo em 16/12/2026 ([registro](../../decisoes.md)) e estão detalhados no [plano de intervenção](plano_intervencao.md).
 
 ## Leitura
 
-- [Executivo de duas páginas](../../saidas/s10/Executivo_Vitaliza.pdf): achados sobre os assinantes e implicações condicionais.
-- [Deck de seis slides](../../saidas/s10/Board_Vitaliza.pdf) e [HTML com notas](../../saidas/s10/Board_Vitaliza.html).
+- [Executivo](../../saidas/executivo/Executivo_Vitaliza.pdf): achados sobre os assinantes, o limite do modelo e a proposta.
+- [Deck ao Conselho](../../saidas/deck/Deck_Vitaliza.pdf) e [HTML com as notas de quem apresenta](../../saidas/deck/Deck_Vitaliza.html).
+- [Plano de intervenção](plano_intervencao.md) e [planilha de ROI](../../saidas/deck/ROI_Vitaliza.xlsx), com o LTV em risco.
 - [Método e comparação de ofertas](../../saidas/s10/anexos/Metodo_e_evidencias.pdf) e [agregados](../../saidas/s10/anexos/resultados_agregados.json).
-- Cenários de ROI da rodada no slide 5 do [deck de decisão](../../saidas/deck/Deck_Vitaliza.pdf).
 - [Histogramas](../../saidas/s10/anexos/exploracao/Exploracao_visual.html), [cotovelo](../../saidas/s10/anexos/exploracao/cotovelo.svg), [silhueta](../../saidas/s10/anexos/exploracao/silhueta.svg) e [centros](../../saidas/s10/anexos/exploracao/centros.svg).
-- [Evidências de validação](validacao_tecnica_s10.md) e [decisões pendentes](revisao_conjunta_s10.md).
+- [Evidências de validação](validacao_tecnica_s10.md) e [decisões do grupo](../../decisoes.md).
 - [Referências das sugestões de Kiril](conferencia_sugestoes_kiril_s10.md), [Anexo A](anexo_a_decisoes_s10.md) e [Anexo B](anexo_b_ia_s10.md).
 
 **Planilha de ROI da versão anterior.** O arquivo `saidas/s10/anexos/ROI_Vitaliza.xlsx` preserva a simulação histórica do piloto com Recém-chegados.
@@ -66,7 +66,7 @@ A importância mede a queda de AUC no teste ao retirar uma variável e reajustar
 | Anual perto | Ligada | 797 | 90 | 0 | 90 |
 | Anual longe | Ligada | 5.379 | 9 | 0 | 9 |
 
-A reprodução gera as métricas em `dados/saidas/s10/modelo_renovacao.json`. Para classificar a carteira do corte na #54, a base local `dados/processados/s10/risco_modelo.csv` traz o estado de renovação, o plano, a proximidade do aniversário anual, as atividades e o score. O limiar está em `logistica_renovacao.limiar` no JSON. Os artefatos da demonstração mantêm a regra de contato anterior até a integração do app e dos exportadores na #57.
+A reprodução gera as métricas em `dados/saidas/s10/modelo_renovacao.json`. Para classificar a carteira do corte na #54, a base local `dados/processados/s10/risco_modelo.csv` traz o estado de renovação, o plano, a proximidade do aniversário anual, as atividades e o score. O limiar está em `logistica_renovacao.limiar` no JSON, e o app usa o mesmo modelo e o mesmo limiar (#57).
 
 ## Referência da versão anterior
 
