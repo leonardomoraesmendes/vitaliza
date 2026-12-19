@@ -149,15 +149,15 @@ Os extremos são poucos e plausíveis: mediana de 43 min por treino, p99 de 114;
 
 Regras e fórmulas foram testadas em todas as linhas (a lista completa está em `src/checagens_qualidade_s5.py`). Todas deram 0, exceto `tickets_pendentes_corte > tickets_90d` (730), esperado: tickets abertos há mais de 90 dias e ainda pendentes.
 
-**Atividade antes do início da assinatura.** 395 recentes têm mais dias de treino que dias de assinatura (ex.: `u_0a980c4d`, 0 dias e 10 treinos). Em 100% dos casos o cadastro foi 7 dias antes do início pago e nenhum treino é anterior ao cadastro: são treinos do teste grátis.
+**Atividade antes do início da assinatura.** 395 recentes têm mais dias de treino que dias de assinatura (ex.: `C11`, 0 dias e 10 treinos). Em 100% dos casos o cadastro foi 7 dias antes do início pago e nenhum treino é anterior ao cadastro: são treinos do teste grátis.
 
 **Três registros contra fonte independente** (BI de `uso_mensal.csv`, semente 7):
 
-| user_id | Plano e canal | Treinos set (tratado × BI) | Minutos set (tratado × BI) | Treinos ago (tratado × BI) | Leitura |
+| Código | Plano e canal | Treinos set (tratado × BI) | Minutos set (tratado × BI) | Treinos ago (tratado × BI) | Leitura |
 |---|---|---|---|---|---|
-| u_12a65a8e | Mensal, Google Play | 7 × 7 | 245,0 × 192 | 3 × 3 | Contagens batem; BI com 22% menos minutos |
-| u_6fbffe39 | Anual, App Store | 9 × 9 | 418,7 × 352 | 8 × 9 | Quase iguais; BI com 16% menos minutos |
-| u_c5a24d55 | Mensal, Google Play | 6 × 1 | 267,6 × 41 | 9 × 1 | BI capta 1 de 6; padrão das 5.542 divergências |
+| C12 | Mensal, Google Play | 7 × 7 | 245,0 × 192 | 3 × 3 | Contagens batem; BI com 22% menos minutos |
+| C13 | Anual, App Store | 9 × 9 | 418,7 × 352 | 8 × 9 | Quase iguais; BI com 16% menos minutos |
+| C14 | Mensal, Google Play | 6 × 1 | 267,6 × 41 | 9 × 1 | BI capta 1 de 6; padrão das 5.542 divergências |
 
 Nos três, o cadastro confirma o teste de 7 dias (129 − 122, 577 − 570, 610 − 603) e a receita líquida bate com a tabela de taxas. A fonte independente confirma a contagem na maioria dos casos e mostra que o BI subconta minutos de forma sistemática. A causa não está no dicionário: pergunta em aberto.
 
