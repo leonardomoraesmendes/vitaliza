@@ -35,6 +35,8 @@ ARQUIVOS = "Dado do grupo: arquivos até 30/09"
 MODELO = "Dado do grupo: modelo"
 CAMPANHA = "Dado do grupo: campanha de 10/08"
 PREMISSA = "Premissa do grupo"
+PLANOS = ["anual", "mensal"]
+GRUPOS_COM_CONTATO = [risco.GRUPOS[0], risco.GRUPOS[1], risco.GRUPOS[3]]
 
 NEGRITO = Font(bold=True)
 TITULO = Font(bold=True, size=14)
@@ -62,6 +64,16 @@ def controle_agosto(eventos, periodos, uso, pontuar, limiar):
     return {d: float((controle.fim_ts.notna() & (controle.fim_ts < lim)).mean()) for d, lim in limites.items()}
 
 
+def somas_por_plano(valor, previsto, plano, no_grupo):
+    """Somas de um grupo, por plano. A soma de contribuição × chance de saída é feita pessoa a pessoa."""
+    somas = {}
+    for nome in PLANOS:
+        q = no_grupo & (plano == nome)
+        somas[f"soma_{nome}"] = estavel(valor[q].sum())
+        somas[f"soma_risco_{nome}"] = estavel((valor[q] * previsto[q]).sum())
+    return somas
+
+
 def entradas():
     """Valores agregados que alimentam a planilha."""
     _, eventos, periodos, uso = risco.carregar_base()
@@ -74,11 +86,14 @@ def entradas():
     previsto = pd.Series(pontuar(f), index=f.index)
     ganhos, sem_contato = risco.ganhos_agosto(eventos, periodos, uso, pontuar, limiar)
     grupos = [dict(nome=g, pessoas=int((f.grupo == g).sum()), contrib=estavel(valor[f.grupo == g].mean()),
-                   risco=estavel(previsto[f.grupo == g].mean())) for g in risco.GRUPOS]
+                   risco=estavel(previsto[f.grupo == g].mean()), **somas_por_plano(valor, previsto, f.plano, f.grupo == g))
+              for g in risco.GRUPOS]
     anual_breve = (f.grupo == risco.GRUPOS[0]) & (f.plano == "anual")
     carteira = pd.read_csv(CHURN_VALOR / "valor_renovacao_por_segmento.csv", encoding="utf-8").contribuicao_equivalente_mes.sum()
     pagantes = pd.read_csv(JOHN / "base_corte_resumo.csv", encoding="utf-8").assinantes.sum()
     churn = pd.read_csv(JOHN / "churn_por_ano.csv", encoding="utf-8").set_index("ano").media_mensal_simples_pct.loc[2026]
+    por_plano = pd.read_csv(JOHN / "churn_plano_ano.csv", encoding="utf-8")
+    por_plano = por_plano[por_plano.ano == 2026].set_index("plano").churn_pct
     assert int(pagantes) == risco.PAGANTES
     return dict(
         grupos=grupos, ganhos=ganhos, sem_contato=sem_contato,
@@ -86,6 +101,7 @@ def entradas():
         saidas_controle={d: estavel(v) for d, v in controle_agosto(eventos, periodos, uso, pontuar, limiar).items()},
         anuais_breve=int(anual_breve.sum()), contrib_anual_breve=estavel(valor[anual_breve].mean()),
         contrib_carteira=estavel(carteira / pagantes), churn_2026=estavel(churn / 100),
+        churn_plano={plano: estavel(por_plano.loc[plano] / 100) for plano in PLANOS},
     )
 
 
@@ -179,6 +195,17 @@ def premissas(aba, d):
     campo("contrib_carteira", "Contribuição mensal média da carteira", d["contrib_carteira"], REAIS, "por pessoa/mês", ARQUIVOS)
     campo("churn", "Churn mensal médio de 2026", d["churn_2026"], PCT, "por mês", ARQUIVOS, "Janeiro a setembro.")
     campo("cac", "Custo de aquisição (CAC)", 118, REAIS, "por cliente", ENUNCIADO)
+
+    secao("LTV em risco: churn por plano e somas por grupo")
+    for plano in PLANOS:
+        campo(f"churn_{plano}", f"Churn mensal de 2026 no {plano}", d["churn_plano"][plano], PCT, "por mês", ARQUIVOS,
+              "Saídas ÷ assinantes expostos, janeiro a setembro.")
+    for i, g in enumerate(d["grupos"]):
+        for plano in PLANOS:
+            campo(f"soma_{plano}{i}", f"Soma das contribuições, {plano}: {g['nome']}", g[f"soma_{plano}"], REAIS,
+                  "por mês", ARQUIVOS)
+            campo(f"soma_risco_{plano}{i}", f"Soma de contribuição × chance de saída, {plano}: {g['nome']}",
+                  g[f"soma_risco_{plano}"], REAIS, "por mês", MODELO, "Calculada pessoa a pessoa.")
 
     secao("Campanha de 10/08: o que aconteceu no controle")
     campo("saidas30", "Saíram no controle do grupo em risco, 30 dias", d["saidas_controle"]["30"], PCT, "do controle", CAMPANHA)
@@ -401,30 +428,41 @@ def orcamento(aba, r):
 
 def ltv(aba, r, grupos):
     titulo(aba, "LTV em risco (estimativa)",
-           "Não entra no ROI. LTV = contribuição mensal ÷ churn médio de 2026 (o mesmo para todos os grupos), sem desconto no tempo.")
-    cabecalho(aba, 4, ["Carteira", "Valor"])
+           "Não entra no ROI. LTV = contribuição mensal ÷ churn mensal de 2026, sem desconto no tempo. "
+           "LTV em risco = LTV × chance de saída em 60 dias, somado pessoa a pessoa.")
+    cabecalho(aba, 4, ["Carteira (churn médio, como no deck)", "Valor"])
     for n, rotulo, formula, formato in [
         (5, "LTV médio da carteira", f"={r['contrib_carteira']}/{r['churn']}", REAIS),
         (6, "CAC", f"={r['cac']}", REAIS),
         (7, "LTV ÷ CAC", "=B5/B6", DECIMAL),
     ]:
         linha_de(aba, n, [rotulo, formula], [(2, formato)])
-    cabecalho(aba, 9, ["Grupo de risco", "Pessoas", "LTV por pessoa", "LTV do grupo", "Saída prevista em 60 dias",
-                       "Saídas previstas em 60 dias", "LTV em risco em 60 dias"])
+    cabecalho(aba, 9, ["Grupo de risco", "Pessoas", "LTV por pessoa, churn do plano", "LTV do grupo, churn do plano",
+                       "Saída prevista em 60 dias", "Saídas previstas em 60 dias", "LTV em risco em 60 dias, churn do plano",
+                       "LTV em risco em 60 dias, churn médio"])
+
+    def por_plano(soma, i):
+        return "=" + "+".join(f"{r[f'{soma}_{plano}{i}']}/{r[f'churn_{plano}']}" for plano in PLANOS)
+
     for i, g in enumerate(grupos):
         n = 10 + i
-        linha_de(aba, n, [g["nome"], f"={r[f'pessoas{i}']}", f"={r[f'contrib{i}']}/{r['churn']}", f"=B{n}*C{n}",
-                          f"={r[f'risco{i}']}", f"=B{n}*E{n}", f"=F{n}*C{n}"],
-                 [(2, INTEIRO), (3, REAIS), (4, REAIS), (5, PCT), (6, INTEIRO), (7, REAIS)])
+        media = "+".join(r[f"soma_risco_{plano}{i}"] for plano in PLANOS)
+        linha_de(aba, n, [g["nome"], f"={r[f'pessoas{i}']}", f"=D{n}/B{n}", por_plano("soma", i), f"={r[f'risco{i}']}",
+                          f"=B{n}*E{n}", por_plano("soma_risco", i), f"=({media})/{r['churn']}"],
+                 [(2, INTEIRO), (3, REAIS), (4, REAIS), (5, PCT), (6, INTEIRO), (7, REAIS), (8, REAIS)])
     fim = 9 + len(grupos)
-    linha_de(aba, fim + 1, ["Total", f"=SUM(B10:B{fim})", None, f"=SUM(D10:D{fim})", None,
-                            f"=SUM(F10:F{fim})", f"=SUM(G10:G{fim})"],
-             [(2, INTEIRO), (4, REAIS), (6, INTEIRO), (7, REAIS)])
-    for celula in aba[fim + 1]:
-        celula.font = NEGRITO
-    linha_de(aba, fim + 3, ["Atenção: o risco é de 60 dias. Quem desligou a renovação e vence depois desse prazo aparece com risco "
+    contato = [10 + risco.GRUPOS.index(g) for g in GRUPOS_COM_CONTATO]
+    totais = [(fim + 1, "Total", lambda c: f"=SUM({c}10:{c}{fim})"),
+              (fim + 2, "Subtotal: grupos com contato na rodada", lambda c: "=" + "+".join(f"{c}{n}" for n in contato))]
+    for n, rotulo, soma in totais:
+        linha_de(aba, n, [rotulo, soma("B"), None, soma("D"), None, soma("F"), soma("G"), soma("H")],
+                 [(2, INTEIRO), (4, REAIS), (6, INTEIRO), (7, REAIS), (8, REAIS)])
+        for celula in aba[n]:
+            celula.font = NEGRITO
+    linha_de(aba, fim + 4, ["O churn do plano é a leitura principal: o grupo em risco é todo mensal, que sai mais que a média."])
+    linha_de(aba, fim + 5, ["Atenção: o risco é de 60 dias. Quem desligou a renovação e vence depois desse prazo aparece com risco "
                             "perto de zero, mas sai na renovação se não religar."])
-    larguras(aba, [44, 14, 18, 18, 22, 22, 22])
+    larguras(aba, [44, 14, 20, 20, 16, 18, 24, 22])
 
 
 def padronizar(caminho):
