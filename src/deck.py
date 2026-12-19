@@ -26,6 +26,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
 
 import retorno_grupos_s5 as risco
+from planilha_roi import LTV_EM_RISCO, em_mil
 from preparar_diagnostico_s5 import FEES, money_cents, timestamps
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -476,6 +477,15 @@ def slide_recomendacao():
     }
 
 
+def ltv_em_risco():
+    """LTV em risco em 60 dias, gravado por src/planilha_roi.py com a mesma conta da planilha; o plano cita o mesmo número."""
+    ltv = ler_json(LTV_EM_RISCO)
+    total, em_risco = em_mil(ltv["com_contato"]), em_mil(ltv["por_grupo"]["Renovação ligada, em risco"])
+    plano = PLANO.read_text(encoding="utf-8")
+    assert total in plano and em_risco in plano, "o plano cita outro LTV em risco: atualize o plano"
+    return total, em_risco, em_mil(ltv["por_grupo"]["Renovação desligada, vence em breve"])
+
+
 def custos_rodada():
     acoes = csv(RETORNO, "retorno_por_acao.csv").set_index("acao")
     total = acoes.loc["total sem o cupom"]
@@ -529,6 +539,7 @@ def slide_plano():
     ia = float(premissas["ia_por_tratado"]) * (acoes.loc["total sem o cupom", "tratados"] + amostra)
     roi = [total[c] / total.custo_fixo * 100 for c in ("resultado_zero", "resultado_30 dias", "resultado_52 dias")]
     cenarios = [float(total.resultado_zero), float(total["resultado_30 dias"]), float(total["resultado_52 dias"])]
+    ltv_total, ltv_risco, ltv_breve = ltv_em_risco()
     return {
         "titulo": f"A rodada custa {rs(total.custo_fixo)} e se paga em {br(total['payback_meses_30 dias'], 1)} meses "
                   "se o efeito de 30 dias se repetir",
@@ -560,7 +571,8 @@ def slide_plano():
         "pontos": [
             f"Proposta ao Conselho: aprovar uma rodada de teste de {rs(total.custo_fixo)}, sem ampliar antes da leitura da semana 10. "
             f"O saldo de 30 dias depende do WhatsApp, cujo ganho (religação, medido em e-mail e push) não se distingue de zero; "
-            f"sem ele, {rs(sem_zap)}.",
+            f"sem ele, {rs(sem_zap)}. Em jogo: {ltv_total} de LTV em risco em 60 dias nos grupos com contato ({ltv_risco} no "
+            "em risco), perda esperada e não receita garantida.",
             f"ROI (saldo ÷ custo): {br(roi[0])}% sem efeito, +{br(roi[1])}% com o de 30 dias, +{br(roi[2])}% com o de 52. Quem fica vale "
             f"3 meses de contribuição; a religação do anual, 12. O atendimento é {br(peso_atendimento)}% do custo, não tem ganho "
             f"medido e só se paga com {br(acoes.loc['atendimento', 'empata_com_pp'], 1)} p.p.: é custo de aprender.",
@@ -572,7 +584,10 @@ def slide_plano():
             "(proposta). Reavaliar todo mês.",
         ],
         "fonte": "Retorno por grupo, com os ganhos da campanha de agosto como hipótese. Canais, tetos e ofertas: enunciado, seção 03.",
-        "notas": [f"Payback com o efeito de 52 dias: {br(total['payback_meses_52 dias'], 1)} mês.",
+        "notas": [f"LTV em risco: contribuição ÷ churn mensal do plano em 2026 × chance de saída em 60 dias, pessoa a pessoa "
+                  f"(decisão de 19/12). {ltv_breve} dos {ltv_total} são dos que desligaram e vencem em breve. Conta aberta na "
+                  "aba \"LTV em risco\" da planilha de ROI.",
+                  f"Payback com o efeito de 52 dias: {br(total['payback_meses_52 dias'], 1)} mês.",
                   f"Uma rodada sozinha quase não decide: se o ganho for real, o intervalo de 95% do desafio exclui zero em cerca de "
                   f"{br(chance[0])}% das vezes em 30 dias e {br(chance[1])}% em 52.",
                   "Em caixa, a contribuição do WhatsApp só entra na renovação anual; sem ela, o desafio cobre "

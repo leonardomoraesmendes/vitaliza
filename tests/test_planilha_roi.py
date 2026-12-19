@@ -158,6 +158,29 @@ class PlanilhaRoiTest(unittest.TestCase):
             self.assertAlmostEqual(v("Subtotal: grupos com contato na rodada", coluna),
                                    sum(v(g, coluna) for g in p.GRUPOS_COM_CONTATO), msg=coluna)
 
+    def test_ltv_em_risco_e_o_mesmo_no_deck_no_executivo_e_no_plano(self):
+        x = Planilha()
+        aba = x.wb["LTV em risco"]
+        linha = {aba[f"A{n}"].value: n for n in range(10, aba.max_row + 1)}
+        v = lambda rotulo: x.valor("LTV em risco", f"G{linha[rotulo]}")
+        numeros = [p.em_mil(v("Subtotal: grupos com contato na rodada")), p.em_mil(v(p.risco.GRUPOS[3]))]
+        for documento in ["docs/entregas/plano_intervencao.md", "saidas/deck/Deck_Vitaliza.md",
+                          "saidas/executivo/Executivo_Vitaliza.md"]:
+            texto = (ROOT / documento).read_text(encoding="utf-8")
+            for numero in numeros:
+                self.assertIn(numero, texto, documento)
+
+    def test_ltv_em_risco_da_funcao_bate_com_a_planilha(self):
+        x = Planilha()
+        aba = x.wb["LTV em risco"]
+        linha = {aba[f"A{n}"].value: n for n in range(10, aba.max_row + 1)}
+        entrada = lambda rotulo: x.premissa(rotulo).value
+        grupos = [{"nome": g, **{f"soma_risco_{plano}": entrada(f"Soma de contribuição × chance de saída, {plano}: {g}")
+                                 for plano in p.PLANOS}} for g in p.risco.GRUPOS]
+        calculado = p.ltv_em_risco(grupos, {plano: entrada(f"Churn mensal de 2026 no {plano}") for plano in p.PLANOS})
+        self.assertAlmostEqual(calculado["com_contato"],
+                               x.valor("LTV em risco", f"G{linha['Subtotal: grupos com contato na rodada']}"))
+
     def test_trocar_uma_premissa_muda_o_resultado(self):
         antes, depois = Planilha(), Planilha(trocas={"Preparação por ação": 500})
         for aba, celula, diferenca in [("Cenários", "B5", 300), ("Cenários", "C7", -300), ("Orçamento", "B5", 300)]:

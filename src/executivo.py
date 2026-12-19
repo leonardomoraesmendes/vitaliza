@@ -29,6 +29,8 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from planilha_roi import LTV_EM_RISCO, em_mil  # o LTV em risco sai da mesma conta da planilha
+
 ROOT = Path(__file__).resolve().parents[1]
 SAIDA = ROOT / "saidas" / "executivo"
 JOHN = ROOT / "dados" / "saidas" / "s5_john"
@@ -137,6 +139,7 @@ def carregar():
             "modelo": pd.read_csv(RETORNO / "modelo_teste.csv", encoding="utf-8").iloc[0],
             "auc_renovam": ler_json(MODELO_S10)["logistica_renovacao"]["renovam"]["auc"],
             "limite": limite_do_modelo(ler_json(MODELO_S10)["logistica_renovacao"]),
+            "ltv": ler_json(LTV_EM_RISCO),
         }
     d["campanha"] = None
     if (CAMPANHA / "efeito_uso_vs_controle.csv").exists():
@@ -455,6 +458,11 @@ def secao_risco(d):
         f"o conjunto se paga em {br(tot['payback_meses_30 dias'], 1)} meses. "
         f"No pior caso, com o cupom resgatado por todos e o mês grátis dado a todos os atendidos, o mês custa {reais(pior.valor)}, "
         f"{pct(pior.uso_pct, 0)} do orçamento de CRM. Os ganhos de agosto são hipóteses a confirmar com grupo de controle.",
+        f"**Em jogo: {em_mil(r['ltv']['com_contato'])} de LTV em risco em 60 dias nos grupos com contato, "
+        f"{em_mil(r['ltv']['por_grupo']['Renovação ligada, em risco'])} no em risco.** É a perda esperada, não receita garantida: "
+        "a contribuição de cada pessoa dividida pelo churn mensal do plano em 2026 e multiplicada pela chance de saída em 60 dias. "
+        f"A maior parte, {em_mil(r['ltv']['por_grupo']['Renovação desligada, vence em breve'])}, está em quem desligou a renovação "
+        "e vence em breve.",
         f"**Proposta ao Conselho: aprovar uma rodada de teste de {reais(tot.custo_fixo)}, sem ampliar antes da primeira leitura.** "
         f"O saldo depende do WhatsApp, cujo ganho não se distingue de zero; sem ele, a rodada fica em "
         f"{reais(tot['resultado_30 dias'] - wpp['resultado_30 dias'] - wpp.custo_fixo)}.",

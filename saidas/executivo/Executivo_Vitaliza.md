@@ -90,6 +90,8 @@ O segmento de setembro usa só o comportamento até 31/08, para não classificar
 
 **A prevenção barata se paga com ganho pequeno; a recuperação ainda é aprendizado.** O desafio de treino para 1.564 pessoas em risco custa R$ 447 e empata com 0,3 ponto de permanência; com o ganho de 30 dias visto em agosto (+2,1 p.p., intervalo de 95% de −1,7 a 6,0), rende R$ 2.795 somando os três meses seguintes e se paga em 0,4 mês. O convite por WhatsApp a 1.395 anuais que desligaram rende R$ 1.552 se repetir o ganho de e-mail e push, que não é diferente de zero. O atendimento humano a 150 anuais custa R$ 3.288 e serve para medir o efeito. Juntas, as três ações custam R$ 4.721 em uma rodada e deixam um saldo estimado de R$ 1.060, somando a contribuição de quem fica por 3 meses (permanência) ou 12 (religação do anual), com o ganho visto em 30 dias; o conjunto se paga em 7,0 meses. No pior caso, com o cupom resgatado por todos e o mês grátis dado a todos os atendidos, o mês custa R$ 19.068, 48% do orçamento de CRM. Os ganhos de agosto são hipóteses a confirmar com grupo de controle.
 
+**Em jogo: R$ 431 mil de LTV em risco em 60 dias nos grupos com contato, R$ 111 mil no em risco.** É a perda esperada, não receita garantida: a contribuição de cada pessoa dividida pelo churn mensal do plano em 2026 e multiplicada pela chance de saída em 60 dias. A maior parte, R$ 320 mil, está em quem desligou a renovação e vence em breve.
+
 **Proposta ao Conselho: aprovar uma rodada de teste de R$ 4.721, sem ampliar antes da primeira leitura.** O saldo depende do WhatsApp, cujo ganho não se distingue de zero; sem ele, a rodada fica em R$ −1.478.
 
 ## 6. O que fazer agora

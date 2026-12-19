@@ -123,7 +123,7 @@ Notas de quem apresenta:
 | Desligou, mensal (no dia) | e-mail: pausa de até 60 dias | metade / metade | sem medida |  | menos de R$ 5 | não estimado |  |  |
 | Não acordar; demais | nenhum contato; push semanal | 722; 9.705 |  |  | R$ 0 | só acompanhar |  |  |
 
-- Proposta ao Conselho: aprovar uma rodada de teste de R$ 4.721, sem ampliar antes da leitura da semana 10. O saldo de 30 dias depende do WhatsApp, cujo ganho (religação, medido em e-mail e push) não se distingue de zero; sem ele, −R$ 1.478.
+- Proposta ao Conselho: aprovar uma rodada de teste de R$ 4.721, sem ampliar antes da leitura da semana 10. O saldo de 30 dias depende do WhatsApp, cujo ganho (religação, medido em e-mail e push) não se distingue de zero; sem ele, −R$ 1.478. Em jogo: R$ 431 mil de LTV em risco em 60 dias nos grupos com contato (R$ 111 mil no em risco), perda esperada e não receita garantida.
 - ROI (saldo ÷ custo): −100% sem efeito, +22% com o de 30 dias, +106% com o de 52. Quem fica vale 3 meses de contribuição; a religação do anual, 12. O atendimento é 70% do custo, não tem ganho medido e só se paga com 11,8 p.p.: é custo de aprender.
 - Orçamento: R$ 8.286 com todos os meses grátis (21% de R$ 40.000); pior caso com cupom, R$ 19.068 (48%). IA: R$ 68 na rodada, premissa de R$ 0,02 por pessoa até a cotação do provedor.
 - KPIs: permanência em 30 e 60 dias contra o controle, ganho em p.p., religação, resgate, descadastro e payback. A semana 10 não amplia: ampliar só com as rodadas somadas, intervalo de 95% acima de zero e ganho acima do empate (proposta). Reavaliar todo mês.
@@ -132,6 +132,7 @@ Notas de quem apresenta:
 
 Notas de quem apresenta:
 
+- LTV em risco: contribuição ÷ churn mensal do plano em 2026 × chance de saída em 60 dias, pessoa a pessoa (decisão de 19/12). R$ 320 mil dos R$ 431 mil são dos que desligaram e vencem em breve. Conta aberta na aba "LTV em risco" da planilha de ROI.
 - Payback com o efeito de 52 dias: 1,8 mês.
 - Uma rodada sozinha quase não decide: se o ganho for real, o intervalo de 95% do desafio exclui zero em cerca de 16% das vezes em 30 dias e 42% em 52.
 - Em caixa, a contribuição do WhatsApp só entra na renovação anual; sem ela, o desafio cobre R$ 3.242 dos R$ 4.721 em 3 meses.

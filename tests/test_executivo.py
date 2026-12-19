@@ -30,7 +30,9 @@ class RiscoTest(unittest.TestCase):
         acoes = pd.DataFrame([acao] * 4, index=["desafio", "whatsapp", "atendimento", "total sem o cupom"])
         teto = pd.DataFrame([{"item": "custo do mês com o cupom no pior caso", "valor": 900.0, "uso_pct": 9.0}])
         ganhos = pd.DataFrame([{"acao": "desafio", "cenario": "30 dias", "ganho_pp": 2.0, "ic95_inf": -1.0, "ic95_sup": 5.0}])
-        texto = "\n".join(e.secao_risco({"retorno": {"grupos": grupos, "acoes": acoes, "teto": teto, "ganhos": ganhos}}))
+        ltv = {"com_contato": 4_400.0, "por_grupo": {nomes[0]: 3_000.0, nomes[3]: 1_200.0}}
+        texto = "\n".join(e.secao_risco({"retorno": {"grupos": grupos, "acoes": acoes, "teto": teto, "ganhos": ganhos, "ltv": ltv}}))
+        self.assertIn("R$ 4 mil de LTV em risco", texto)
         self.assertIn("| **Total** | 15 | |", texto)
         self.assertIn("graficos/06_grupos_risco.svg", texto)
         self.assertIn("3 pagantes estavam com a renovação desligada", texto)
