@@ -135,6 +135,29 @@ class PlanilhaRoiTest(unittest.TestCase):
         self.assertEqual(x.premissa("Preparação por ação").value, p.risco.PREMISSAS["preparacao_por_acao"])
         self.assertEqual(x.premissa("IA generativa").value, p.risco.PREMISSAS["ia_por_tratado"])
 
+    def test_ltv_em_risco_pondera_pela_chance_de_saida_e_usa_o_churn_do_plano(self):
+        x = Planilha()
+        aba = x.wb["LTV em risco"]
+        linha = {aba[f"A{n}"].value: n for n in range(10, aba.max_row + 1)}
+        v = lambda rotulo, coluna: x.valor("LTV em risco", f"{coluna}{linha[rotulo]}")
+        entrada = lambda rotulo: x.premissa(rotulo).value
+        churn = {plano: entrada(f"Churn mensal de 2026 no {plano}") for plano in p.PLANOS}
+        for grupo in ler("grupos.csv"):
+            nome = grupo["grupo"]
+            somas = sum(entrada(f"Soma das contribuições, {plano}: {nome}") for plano in p.PLANOS)
+            self.assertAlmostEqual(somas / int(grupo["pessoas"]), float(grupo["contribuicao_mensal_media"]), delta=0.006)
+            esperado = sum(entrada(f"Soma de contribuição × chance de saída, {plano}: {nome}") / churn[plano]
+                           for plano in p.PLANOS)
+            self.assertAlmostEqual(v(nome, "G"), esperado, msg=nome)
+            self.assertLessEqual(v(nome, "G"), v(nome, "D"), nome)  # o que está em risco não passa do LTV inteiro
+        em_risco = p.risco.GRUPOS[3]
+        self.assertEqual(entrada(f"Soma das contribuições, anual: {em_risco}"), 0)  # o alerta só marca mensais
+        self.assertAlmostEqual(v(em_risco, "G") / v(em_risco, "H"), entrada("Churn mensal médio de 2026") / churn["mensal"])
+        for coluna in "BDFGH":
+            self.assertAlmostEqual(v("Total", coluna), sum(v(g, coluna) for g in p.risco.GRUPOS), msg=coluna)
+            self.assertAlmostEqual(v("Subtotal: grupos com contato na rodada", coluna),
+                                   sum(v(g, coluna) for g in p.GRUPOS_COM_CONTATO), msg=coluna)
+
     def test_trocar_uma_premissa_muda_o_resultado(self):
         antes, depois = Planilha(), Planilha(trocas={"Preparação por ação": 500})
         for aba, celula, diferenca in [("Cenários", "B5", 300), ("Cenários", "C7", -300), ("Orçamento", "B5", 300)]:
@@ -142,12 +165,14 @@ class PlanilhaRoiTest(unittest.TestCase):
         self.assertGreater(depois.valor("Cenários", "C9"), antes.valor("Cenários", "C9"))
 
     def test_arquivo_versionado_tem_as_formulas_do_gerador(self):
+        somas = {f"{soma}_{plano}": 1.0 for soma in ["soma", "soma_risco"] for plano in p.PLANOS}
         dados = dict(  # valores quaisquer: só as fórmulas e os rótulos são comparados
-            grupos=[dict(nome=g, pessoas=1, contrib=1.0, risco=0.1) for g in p.risco.GRUPOS],
+            grupos=[dict(nome=g, pessoas=1, contrib=1.0, risco=0.1, **somas) for g in p.risco.GRUPOS],
             ganhos=pd.DataFrame(columns=["acao", "cenario", "ic95_inf", "ic95_sup"]),
             efeito={a: {"30 dias": 0.0, "52 dias": 0.0} for a in ["desafio", "cupom", "whatsapp", "atendimento"]},
             sem_contato=dict(religaram=1, anuais_no_controle=2), saidas_controle={"30": 0.1, "52": 0.2},
             anuais_breve=1, contrib_anual_breve=1.0, contrib_carteira=1.0, churn_2026=0.1,
+            churn_plano={plano: 0.1 for plano in p.PLANOS},
         )
         with tempfile.TemporaryDirectory() as pasta:
             destino = Path(pasta) / "roi.xlsx"
