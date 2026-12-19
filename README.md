@@ -1,37 +1,52 @@
-# Vitaliza — Grupo 01
+# Vitaliza: quem sai, em quem agir e quanto isso rende
 
-**Semana 5:** [pacote coletivo, apresentação, relatório e cartões](docs/entregas/entrega_coletiva_s5.md).
+Business case do Módulo 2 do MBA em IA e Dados para Negócios do Inteli, feito pelo Grupo 01. Com os dados de um app de treino por assinatura, o projeto mostra quem são os assinantes, quem tende a cancelar, em quem vale a pena agir e quanto essa ação rende.
 
-Business case do Módulo 2 do MBA em IA e Dados para Negócios (Inteli).
+## Comece por aqui
 
-A Vitaliza é um app brasileiro de treino (fictício) com modelo freemium: 64.948 contas cadastradas e 14.753 assinantes pagantes ativos em 30/09/2026, a data de corte. O churn mensal subiu de 5,6% em 2025 para 6,6% em 2026, e a empresa não sabe por quê.
+| Se você quer | Abra |
+|---|---|
+| Entender os achados em dez minutos | [Relatório executivo](saidas/executivo/Executivo_Vitaliza.pdf) |
+| Ver a proposta ao Conselho | [Deck](saidas/deck/Deck_Vitaliza.pdf), também em [HTML com as notas de quem apresenta](saidas/deck/Deck_Vitaliza.html) |
+| Refazer todos os números | [Reproduzir a entrega](#reproduzir-a-entrega) |
+| Saber por que um dado foi tratado de certo jeito | [`decisoes.md`](decisoes.md) |
 
-O case pede um sistema que responda **quem vai sair, em quem vale a pena agir, com qual mensagem e quanto isso rende**.
+## O problema
 
-## Semana 10 — proposta para revisão
+A Vitaliza é um app brasileiro de treino, fictício, com modelo freemium: registrar treino é grátis e o Premium custa R$ 39,90 por mês ou R$ 299,90 por ano. Em 30/09/2026, a data de corte dos dados, tinha 64.948 contas e 14.753 assinantes pagantes.
 
-A S10 usa o enunciado V1. Consulte o [executivo de duas páginas](saidas/s10/Executivo_Vitaliza.pdf), o [deck](saidas/s10/Board_Vitaliza.pdf), o [método](saidas/s10/anexos/Metodo_e_evidencias.pdf) e os cenários de ROI no slide 5 do [deck de decisão](saidas/deck/Deck_Vitaliza.pdf). O [guia da entrega](docs/entregas/entrega_s10.md) reúne as evidências e instruções. As decisões pendentes de público, oferta e limiar estão na [revisão conjunta](docs/entregas/revisao_conjunta_s10.md).
+A base cresceu, mas a perda também. O churn mensal, que divide as assinaturas perdidas no mês pelos pagantes do início do mês, foi de 5,6% em média em 2025 e de 6,6% de janeiro a setembro de 2026, com pico de 8,1% em abril. Num mercado em que chega cada vez menos gente nova aos apps de treino, crescer depende de manter quem já paga, e a empresa não sabe por que a perda subiu nem o que fazer a respeito.
 
-Prepare o ambiente conforme a seção [Ambiente](#ambiente). Com os originais autorizados em `dados/brutos/`, rode `python src/reproduzir_entrega_s10.py` na raiz. O clone precisa conter o histórico consultado pela S5. A reprodução integrada atual usa os arquivos tabulares e dispensa a extração dos heatmaps.
+O case pede respostas a quatro perguntas: **quem vai sair, em quem vale a pena agir, com qual mensagem e quanto isso rende.**
 
-Após a reprodução, `python app/app_vitaliza.py` abre a interface e a API locais. A geração de mensagens requer uma API compatível com chat completions configurada por `VITALIZA_LLM_URL` e `VITALIZA_LLM_MODELO`. O app usa os perfis gerados na pasta de dados ignorada pelo Git. As decisões de contato e o texto gerado passam por revisão humana.
+## O que encontramos
 
-As seções da S5 abaixo documentam a etapa histórica. Para confirmar o estado atual da submissão, consulte o Adalove.
+**A perda piorou cerca de um ponto e teve um pico.** O churn médio passou de 5,62% para 6,62% ao mês. O pior mês, abril de 2026, veio logo depois do reajuste do plano mensal, de R$ 34,90 para R$ 39,90. No mensal, 14,5% dos assinantes saíram em abril, contra 8,7% um ano antes. A coincidência é forte, mas não prova a causa.
 
-## Objetivos
+**Os assinantes se dividem em quatro segmentos, definidos pelo uso e não pelo cadastro.** São os Distantes, que treinam pouco ou nada (18,9%); os Engajados em vídeo (29,2%); os Engajados ao ar livre (32,5%); e os Recém-chegados (19,4%). Os Distantes concentram a saída: em setembro, 10,4% deles cancelaram, o dobro da média, e 57,5% estavam com a renovação desligada. Os dois grupos engajados respondem por 64% da contribuição mensal.
 
-| # | Pergunta de negócio | Técnica |
-|---|---|---|
-| 1 | Quantos assinantes ativos? Quanto perde por mês, por plano e canal? | Análise descritiva, qualidade de dados, reconstrução de estado por eventos |
-| 2 | Por que o churn subiu em 2026? | Análise exploratória e diagnóstica |
-| 3 | Quem são os assinantes? | Clusterização |
-| 4 | Quem vai sair nos 60 dias após o corte (até 29/11/2026)? | Classificação supervisionada (logística → árvores → bagging/boosting) com validação temporal |
-| 5 | Texto e imagem melhoram a previsão o bastante para pagar o custo? | Extração com IA generativa + contagem de pixels |
-| 6 | Quem contatar, com qual mensagem, e quem deixar quieto? | Uplift a partir do experimento de 10/08/2026 |
-| 7 | Quanto a ação rende em R$? | Avaliação por lucro, com as premissas da seção 03 do enunciado |
-| 8 | O que dizer a cada pessoa? | Geração de mensagens com IA generativa |
+**Prever quem sai já funciona; saber o que faz a pessoa ficar, ainda não.** Uma regressão logística identificou 1.046 das 1.469 saídas dos 60 dias seguintes a 01/08/2026, com 2.640 alertas (AUC de 0,91). Mas, na campanha de agosto, o grupo que recebeu o desafio de treino não saiu menos que o grupo de controle de forma distinguível (5,15% contra 5,45% em 30 dias).
 
-Detalhes em [`docs/Vitaliza - Enunciado do case.pdf`](docs/).
+**A proposta começa pela prevenção barata e mede o efeito antes de ampliar.** A carteira foi dividida em cinco grupos de risco, cada um com uma ação, e toda ação com contato é testada contra um grupo de controle. A primeira rodada custa R$ 4.721 e se paga em sete meses se o ganho observado em agosto se repetir, o que ainda é hipótese.
+
+Os números completos, com gráficos e ressalvas, estão no [executivo](saidas/executivo/Executivo_Vitaliza.pdf).
+
+## As perguntas do case e onde estão as respostas
+
+O enunciado desdobra as quatro perguntas em oito objetivos. A coluna "Situação" diz até onde o grupo chegou em cada um.
+
+| # | Pergunta | Técnica | Situação | Onde |
+|---|---|---|---|---|
+| 1 | Quantos assinantes há e quanto se perde por mês, por plano e por canal? | Análise descritiva, qualidade de dados, reconstrução da situação por eventos | Respondida | Executivo, seção 1; [notebook 01](notebooks/01_pagantes_ativos.ipynb) |
+| 2 | Por que o churn subiu em 2026? | Análise exploratória e diagnóstica | Parcial: associações com o uso e com o reajuste, sem causa comprovada | Executivo, seção 1; deck, slide 1 |
+| 3 | Quem são os assinantes? | Clusterização (K-means, k = 4) | Respondida | Executivo, seções 2 e 3; [método](docs/entregas/clusterizacao_s5.md); [notebook 08](notebooks/08_clusterizacao.ipynb) |
+| 4 | Quem vai sair nos 60 dias seguintes? | Classificação supervisionada com validação temporal | Respondida | Executivo, seção 4; [guia da S10](docs/entregas/entrega_s10.md); [notebook 09](notebooks/09_entrega_s10.ipynb) |
+| 5 | Texto e imagem melhoram a previsão o bastante para pagar o custo? | Extração com IA generativa e contagem de pixels | Não feita: o texto do cadastro foi classificado por regras, só para descrever os segmentos, e os heatmaps não foram usados | [Personas](docs/entregas/personas_s5.md) |
+| 6 | Quem contatar, com qual oferta, e quem deixar quieto? | Uplift a partir do experimento de 10/08/2026 | Parcial: efeito médio da campanha por grupo, sem modelo de uplift por pessoa | Executivo, seções 5 e 6; deck, slides 3 e 4 |
+| 7 | Quanto a ação rende em reais? | Avaliação por lucro, com as premissas do enunciado | Respondida como cenário | Executivo, seção 5; deck, slide 5 |
+| 8 | O que dizer a cada pessoa? | Geração de mensagens com IA generativa | Parcial: o app gera um rascunho para o desafio de treino; a qualidade do texto não foi avaliada | [Anexo B](docs/entregas/anexo_b_ia_s10.md); [app](app/) |
+
+O enunciado completo está em [`docs/enunciado.md`](docs/enunciado.md); em caso de dúvida, vale o [PDF oficial](docs/Vitaliza%20-%20Enunciado%20do%20case.pdf).
 
 ## Estrutura
 
