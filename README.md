@@ -48,6 +48,89 @@ O enunciado desdobra as quatro perguntas em oito objetivos. A coluna "Situação
 
 O enunciado completo está em [`docs/enunciado.md`](docs/enunciado.md); em caso de dúvida, vale o [PDF oficial](docs/Vitaliza%20-%20Enunciado%20do%20case.pdf).
 
+## Dados
+
+Os dados não estão no repositório: `dados/` é ignorado pelo Git, porque o repositório é público. Depois de clonar:
+
+1. Baixe o data room do case: 12 arquivos e dois zips de heatmaps.
+2. Coloque os 12 arquivos em `dados/brutos/`.
+3. Extraia os zips em `dados/brutos/heatmaps_90d/`, que deve ficar com `2026-07-31/` (12.426 PNGs) e `2026-09-30/` (13.047 PNGs). A reprodução usa só os arquivos tabulares e funciona sem os heatmaps.
+4. Proteja a pasta contra escrita acidental. No macOS e no Linux: `chmod -R a-w dados/brutos`. No Windows (PowerShell): `attrib +R dados\brutos\* /S`; ali a trava protege os arquivos, mas não impede criar arquivo novo na pasta.
+
+O bruto nunca é editado. Toda limpeza gera um arquivo novo em `dados/processados/`, por código versionado, e cada decisão de tratamento fica registrada em [`decisoes.md`](decisoes.md).
+
+| Arquivo | Forma | Uma linha por | Linhas |
+|---|---|---|---|
+| `usuarios.csv` | Tabela | conta | 64.948 |
+| `assinaturas.csv` | Tabela | assinatura (retrato de 01/10/2026) | 32.643 |
+| `amizades.csv` | Tabela | relação de seguir | 113.480 |
+| `campanha_ago26.csv` | Tabela | assinante sorteado | 14.120 |
+| `eventos_assinatura.csv` | Log | evento | 275.565 |
+| `pagamentos.csv` | Log | cobrança | 165.548 |
+| `uso_mensal.csv` | Log | usuário e mês | 591.662 |
+| `atividades.parquet` | Log | treino | 1.254.475 |
+| `onboarding.csv` | Texto | conta | 63.929 |
+| `pesquisa_saida.csv` | Texto | resposta | 643 |
+| `feed_posts.csv` | Texto | post | 119.309 |
+| `tickets_suporte.csv` | Texto | chamado | 4.422 |
+| `heatmaps_90d/` | Imagem | assinante e data | 12.426 + 13.047 |
+
+O significado de cada coluna está no [dicionário de dados](docs/dicionario_dados.md).
+
+## Reproduzir a entrega
+
+### Ambiente
+
+Python de 3.12 a 3.14; a versão de referência está em `.python-version`. Crie o ambiente virtual uma vez, na raiz do repositório, e ative-o em cada terminal novo:
+
+| | macOS e Linux | Windows (PowerShell) |
+|---|---|---|
+| Criar | `python3 -m venv .venv` | `py -m venv .venv` |
+| Ativar | `source .venv/bin/activate` | `.venv\Scripts\Activate.ps1` |
+
+Se o PowerShell recusar a ativação, rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. Com o ambiente ativado, os comandos são iguais em todos os sistemas.
+
+### Sequência
+
+Na raiz do repositório, com o ambiente ativado e os dados em `dados/brutos/`, rode nesta ordem, porque cada passo lê o que o anterior grava:
+
+```bash
+python -m pip install -r requirements.txt
+python src/reproduzir_entrega_s10.py
+python src/churn_valor_segmentos_s10.py
+python src/pendencias_qualidade_s5.py
+python src/retorno_grupos_s5.py
+python src/executivo.py
+python src/deck.py
+```
+
+Rode a instalação mesmo num ambiente que já existia: quando o `requirements.txt` ganha um pacote, os testes do primeiro passo falham sem ele. A sequência inteira leva cerca de dois minutos, quase todos no primeiro passo.
+
+| Passo | O que faz | Onde grava |
+|---|---|---|
+| `reproduzir_entrega_s10.py` | Refaz as frentes da S5, roda os testes e gera a análise e os documentos da S10 | `dados/processados/`, `dados/saidas/`, `saidas/s5/`, `saidas/s10/` |
+| `churn_valor_segmentos_s10.py` | Churn, contribuição e renovação por segmento | `dados/saidas/s5_churn_valor/` |
+| `pendencias_qualidade_s5.py` | As três dúvidas de qualidade que ficaram em aberto | `dados/processados/s5_pendencias/` |
+| `retorno_grupos_s5.py` | Grupos de risco, custo e retorno das ações | `saidas/s5/retorno_grupos/` |
+| `executivo.py` | Relatório executivo, em Markdown e PDF, com os gráficos | `saidas/executivo/` |
+| `deck.py` | Deck, em Markdown, HTML e PDF, com os gráficos | `saidas/deck/` |
+
+### Como saber que deu certo
+
+O executivo e o deck são gerados a partir dos dados, sem número digitado no texto. Se a reprodução bateu, este comando não mostra nenhuma diferença:
+
+```bash
+git diff --stat saidas/executivo/Executivo_Vitaliza.md saidas/deck/Deck_Vitaliza.md
+```
+
+Outros arquivos versionados de `saidas/` podem aparecer como modificados por metadado de PDF ou por diferença na sétima casa decimal. Isso não muda nenhum resultado, e `git restore saidas/` os devolve ao estado do repositório.
+
+### O app
+
+Depois da reprodução, `python app/app_vitaliza.py` abre uma interface local: consulta um assinante, mostra o risco, o grupo de risco e a oferta prevista para ele, e gera um rascunho de mensagem com IA generativa. Para testar sem os dados, com perfis inventados, use `python app/app_vitaliza.py --demo-sintetica`.
+
+A geração de mensagens precisa de uma API de chat. O app usa `VITALIZA_LLM_URL` e `VITALIZA_LLM_MODELO`, se estiverem definidas; senão, `GEMINI_API_KEY` ou `OPENAI_API_KEY`. O texto gerado é só um rascunho: a decisão de contato e o envio ficam com uma pessoa. Detalhes no [guia da S10](docs/entregas/entrega_s10.md).
+
 ## Estrutura
 
 ```
@@ -65,25 +148,6 @@ vitaliza-grupo-01/
 ```
 
 **Regra central: o bruto nunca é editado.** `dados/brutos/` é somente leitura no sistema de arquivos. Toda limpeza gera um arquivo novo em `dados/processados/`, por código versionado, e toda decisão vai para `decisoes.md`.
-
-## Ambiente
-
-Python 3.12 a 3.14; a versão de referência está em `.python-version`. Crie o ambiente virtual uma vez, na raiz do repositório, e ative-o a cada terminal novo:
-
-| | macOS e Linux | Windows (PowerShell) |
-|---|---|---|
-| Criar | `python3 -m venv .venv` | `py -m venv .venv` |
-| Ativar | `source .venv/bin/activate` | `.venv\Scripts\Activate.ps1` |
-
-No Windows, se o PowerShell recusar a ativação, rode uma vez `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. Com o ambiente ativado, os comandos são iguais em todos os sistemas, e todos os comandos deste repositório supõem o ambiente ativado:
-
-```bash
-python -m pip install -r requirements.txt
-python src/reproduzir_entrega_s10.py   # reprodução completa, com os dados em dados/brutos/
-python -m unittest discover -s tests   # testes
-```
-
-A reprodução completa leva cerca de um minuto e gera as saídas em `dados/processados/`, `dados/saidas/` e `saidas/`.
 
 ## Entregas
 
@@ -143,31 +207,6 @@ Briefings de mensagem são rascunhos condicionais, sem decisão de contato ou en
 Os 14.753 pagantes no corte se dividem em quatro segmentos de comportamento: Distantes (18,9%), Engajados em casa (29,2%), Engajados ao ar livre (32,5%) e Recém-chegados (19,4%). Os nomes são provisórios; as personas são da frente de Kiril. Um dado que não entrou no agrupamento valida o resultado: 57,5% dos Distantes já desligaram a renovação, contra 3% a 8% nos demais segmentos. [Método, tabela comparativa e limitações](docs/entregas/clusterizacao_s5.md); roteiro de estudo em [`notebooks/08_clusterizacao.ipynb`](notebooks/08_clusterizacao.ipynb).
 
 Para reproduzir, depois da preparação de John: `python src/clusterizacao_s5.py --k 4`. A atribuição `user_id` → segmento fica em `dados/processados/s5_leo/segmentos.csv`, fora do Git.
-
-## Como montar os dados
-
-`dados/` não é versionado. Depois de clonar:
-
-1. Baixe o data room do case (12 arquivos e os dois zips de heatmaps).
-2. Coloque os arquivos em `dados/brutos/`.
-3. Extraia os zips em `dados/brutos/heatmaps_90d/`, que deve conter `2026-07-31/` (12.426 PNGs) e `2026-09-30/` (13.047 PNGs).
-4. Trave a pasta contra escrita acidental. macOS e Linux: `chmod -R a-w dados/brutos`. Windows (PowerShell): `attrib +R dados\brutos\* /S`. No Windows a trava é recomendada, não obrigatória: ela protege os arquivos, mas não impede criar arquivo novo na pasta.
-
-| Arquivo | Forma | Uma linha por | Linhas |
-|---|---|---|---|
-| `usuarios.csv` | Tabela | conta | 64.948 |
-| `assinaturas.csv` | Tabela | assinatura (retrato de 01/10/2026) | 32.643 |
-| `amizades.csv` | Tabela | relação de seguir | 113.480 |
-| `campanha_ago26.csv` | Tabela | assinante sorteado | 14.120 |
-| `eventos_assinatura.csv` | Log | evento | 275.565 |
-| `pagamentos.csv` | Log | cobrança | 165.548 |
-| `uso_mensal.csv` | Log | usuário e mês | 591.662 |
-| `atividades.parquet` | Log | treino | 1.254.475 |
-| `onboarding.csv` | Texto | conta | 63.929 |
-| `pesquisa_saida.csv` | Texto | resposta | 643 |
-| `feed_posts.csv` | Texto | post | 119.309 |
-| `tickets_suporte.csv` | Texto | chamado | 4.422 |
-| `heatmaps_90d/` | Imagem | assinante e data | 12.426 + 13.047 |
 
 ## Checagens de Claudinne — Semana 5
 
