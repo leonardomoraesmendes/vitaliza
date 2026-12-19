@@ -204,12 +204,13 @@ def modelo():
 
 def limite_do_modelo():
     """Quem renova, no teste de 01/08/2026, por plano: onde o alerta separa pouco e onde ele não chega."""
-    r = ler_json(MODELO)["logistica_renovacao"]
-    todos, mensais = r["renovam"], r["mensais_renovam"]
-    anuais = {k: todos[k] - mensais[k] for k in ("n", "saidas", "alertas")}
-    assert anuais["alertas"] == 0, "algum anual que renova passou a receber alerta: reescreva o texto"
+    j = ler_json(MODELO)
+    mensais = j["logistica_renovacao"]["mensais_renovam"]
+    perto = next(e for e in j["erros_por_estrato"] if not e["desligada"] and e["plano"] == "anual_perto")
+    assert perto["alertas"] == 0, "algum anual perto da renovação passou a receber alerta: reescreva o texto"
     return {"auc": mensais["auc"], "precisao": mensais["precisao"] * 100,
-            "base": mensais["saidas"] / mensais["n"] * 100, "mensais": mensais["n"], "anuais": anuais}
+            "base": mensais["saidas"] / mensais["n"] * 100, "mensais": mensais["n"],
+            "perto": {"n": perto["n"], "saidas": perto["saidas"], "taxa": perto["saidas"] / perto["n"] * 100}}
 
 
 def saidas_por_canal():
@@ -460,8 +461,8 @@ def slide_recomendacao():
             f"{br(atual['recall'])}%, mas alertaria {br(menor['alertados'])} pessoas em vez de {br(atual['alertados'])}, com "
             f"{br(menor['precisao'])}% de acerto contra {br(atual['precisao'])}%. O ganho do desafio só foi medido acima do limiar atual.",
             f"Limite do modelo: entre os mensais que renovam, {br(lim['precisao'], 1)}% dos alertados saíram em 60 dias, contra "
-            f"{br(lim['base'], 1)}% do grupo (AUC {br(lim['auc'], 3)}); os anuais que renovam não recebem alerta, e "
-            f"{br(lim['anuais']['saidas'])} deles saíram. Quem desliga a renovação recebe uma reação (slide 5), "
+            f"{br(lim['base'], 1)}% do grupo (AUC {br(lim['auc'], 3)}); os anuais perto da renovação não recebem alerta, e "
+            f"{br(lim['perto']['saidas'])} de {br(lim['perto']['n'])} saíram ({br(lim['perto']['taxa'], 1)}%). Quem desliga a renovação recebe uma reação (slide 5), "
             f"{br(reacao)}% do custo da rodada.",
             "Marcos propostos: semana 4, consentimento e sorteio prontos; semana 6, início do contato; semana 10, primeira leitura "
             "para manter, ajustar ou parar. Se o consentimento atrasar, os outros marcos atrasam junto.",
@@ -640,7 +641,7 @@ def slide_riscos():
              "não ligar o envio antes das checagens (anexo)"],
             ["Degradação do modelo, ou apoio em quem já desligou",
              f"AUC de {br(m.auc, 2)} no total, {br(renovam['auc'], 2)} entre quem renova e {br(lim['auc'], 3)} entre os mensais "
-             "que renovam; nenhum alerta nos anuais",
+             "que renovam; nenhum alerta nos anuais perto da renovação",
              f"AUC de quem renova e não recebeu ação abaixo de {br(renovam['auc'] - 0.05, 2)} (limite proposto)",
              "medir todo mês, com o controle ponderado, e retreinar"],
         ],

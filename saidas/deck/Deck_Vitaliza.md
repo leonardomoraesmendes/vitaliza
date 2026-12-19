@@ -97,7 +97,7 @@ Notas de quem apresenta:
 
 - Três razões: alcança quem paga na loja; o contato custa centavos, então alertar quem ficaria custa pouco; e o efeito é medido contra um grupo de controle antes de ampliar.
 - Limiar: percentil 80 da validação, 15,5% (decisão de 16/12). No teste, com 12% o modelo acharia 89% das saídas de quem renova, e não 41%, mas alertaria 4.989 pessoas em vez de 1.854, com 13% de acerto contra 16%. O ganho do desafio só foi medido acima do limiar atual.
-- Limite do modelo: entre os mensais que renovam, 15,6% dos alertados saíram em 60 dias, contra 11,1% do grupo (AUC 0,613); os anuais que renovam não recebem alerta, e 99 deles saíram. Quem desliga a renovação recebe uma reação (slide 5), 91% do custo da rodada.
+- Limite do modelo: entre os mensais que renovam, 15,6% dos alertados saíram em 60 dias, contra 11,1% do grupo (AUC 0,613); os anuais perto da renovação não recebem alerta, e 90 de 797 saíram (11,3%). Quem desliga a renovação recebe uma reação (slide 5), 91% do custo da rodada.
 - Marcos propostos: semana 4, consentimento e sorteio prontos; semana 6, início do contato; semana 10, primeira leitura para manter, ajustar ou parar. Se o consentimento atrasar, os outros marcos atrasam junto.
 
 *Fonte: Modelo logístico com a renovação; limiar da validação de 01/05/2026, teste em 01/08/2026. Grupos em 30/09/2026.*
@@ -148,7 +148,7 @@ Notas de quem apresenta:
 | Limites do dado: a loja não informa o motivo; efeitos recortados depois do sorteio | segmentos e causas são hipóteses | o ganho some no controle novo | tratar tudo como teste; não inferir motivo |
 | Acordar quem ficaria: o convite antecipar a saída | 1.564 convidados; 722 ficam de fora (R$ 12.570 por mês) | convidados ficando menos que o controle (IC 95%), ou 10 ou mais saídas no Não acordar em 60 dias (propostos) | parar o convite e manter o Não acordar sem contato |
 | LGPD: base legal e consentimento por canal ainda pendentes | sem consentimento, as listas de contato encolhem | descadastro, reclamação, cadastro sem aceite | não ligar o envio antes das checagens (anexo) |
-| Degradação do modelo, ou apoio em quem já desligou | AUC de 0,91 no total, 0,79 entre quem renova e 0,613 entre os mensais que renovam; nenhum alerta nos anuais | AUC de quem renova e não recebeu ação abaixo de 0,74 (limite proposto) | medir todo mês, com o controle ponderado, e retreinar |
+| Degradação do modelo, ou apoio em quem já desligou | AUC de 0,91 no total, 0,79 entre quem renova e 0,613 entre os mensais que renovam; nenhum alerta nos anuais perto da renovação | AUC de quem renova e não recebeu ação abaixo de 0,74 (limite proposto) | medir todo mês, com o controle ponderado, e retreinar |
 
 - “Por que não dar cupom aos 2.071 em risco?” Se todos resgatassem, custaria R$ 74.432, acima do teto de R$ 40.000; e o cupom só supera o desafio com resgate abaixo de 4% (efeito de 30 dias) ou 8% (52 dias).
 - Se a premissa mais frágil falhar: sem efeito só no WhatsApp, o saldo vai a −R$ 1.478; sem efeito nenhum, a −R$ 4.721, e a recomendação passa a ser medir antes de gastar mais.

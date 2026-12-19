@@ -138,7 +138,7 @@ def carregar():
             "ganhos": pd.read_csv(RETORNO / "ganhos_agosto.csv", encoding="utf-8"),
             "modelo": pd.read_csv(RETORNO / "modelo_teste.csv", encoding="utf-8").iloc[0],
             "auc_renovam": ler_json(MODELO_S10)["logistica_renovacao"]["renovam"]["auc"],
-            "limite": limite_do_modelo(ler_json(MODELO_S10)["logistica_renovacao"]),
+            "limite": limite_do_modelo(ler_json(MODELO_S10)["logistica_renovacao"], ler_json(MODELO_S10)["erros_por_estrato"]),
             "ltv": ler_json(LTV_EM_RISCO),
         }
     d["campanha"] = None
@@ -150,13 +150,13 @@ def carregar():
     return d
 
 
-def limite_do_modelo(renovacao):
+def limite_do_modelo(renovacao, estratos):
     """Quem renova, no teste de 01/08/2026, por plano: onde o alerta separa pouco e onde ele não chega."""
-    todos, mensais = renovacao["renovam"], renovacao["mensais_renovam"]
-    anuais = {k: todos[k] - mensais[k] for k in ("n", "saidas", "alertas")}
-    assert anuais["alertas"] == 0, "algum anual que renova passou a receber alerta: reescreva o texto"
+    mensais = renovacao["mensais_renovam"]
+    perto = next(e for e in estratos if not e["desligada"] and e["plano"] == "anual_perto")
+    assert perto["alertas"] == 0, "algum anual perto da renovação passou a receber alerta: reescreva o texto"
     return {"auc": mensais["auc"], "precisao": 100 * mensais["precisao"], "base": 100 * mensais["saidas"] / mensais["n"],
-            "saidas_anuais": anuais["saidas"]}
+            "perto": perto}
 
 
 def secao_base(d):
@@ -417,11 +417,12 @@ def secao_churn_valor(d):
         f"O modelo com a renovação desligada identificou {br(m.saidas_capturadas)} das {br(m.saidas_60d)} saídas em 60 dias a partir de 01/08/2026 "
         f"com {br(m.alertas)} alertas (AUC de {br(m.auc, 2)}; {br(r['auc_renovam'], 2)} entre quem ainda renova). Mas, na campanha de agosto, a taxa de saída em 30 dias do desafio ({pct(100 * des['mean'], 2)}) "
         f"não se distinguiu da do controle ({pct(100 * ctl['mean'], 2)}). Prever o risco não mostra que um contato evita a saída.",
-        f"**O alerta separa pouco entre os mensais e não chega aos anuais.** Entre os mensais que ainda renovam, "
+        f"**O alerta separa pouco entre os mensais e não chega aos anuais perto da renovação.** Entre os mensais que ainda renovam, "
         f"{pct(r['limite']['precisao'])} dos alertados saíram em 60 dias, contra {pct(r['limite']['base'])} do grupo "
         f"(AUC de {br(r['limite']['auc'], 3)}). A AUC de {br(r['auc_renovam'], 2)} entre quem renova mede, em boa parte, o modelo separar "
-        f"mensais de anuais. Os anuais que renovam não recebem nenhum alerta, e {br(r['limite']['saidas_anuais'])} deles saíram no "
-        "mesmo período. O alerta serve para escolher quem entra no teste, não para prometer quem sairia.",
+        f"mensais de anuais. Os anuais a até 60 dias da renovação, com ela ligada, não recebem nenhum alerta, e "
+        f"{br(r['limite']['perto']['saidas'])} de {br(r['limite']['perto']['n'])} saíram no mesmo período "
+        f"({pct(100 * r['limite']['perto']['saidas'] / r['limite']['perto']['n'])}), tanto quanto os mensais. O alerta serve para escolher quem entra no teste, não para prometer quem sairia.",
     ]
     return linhas
 

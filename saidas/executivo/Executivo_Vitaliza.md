@@ -71,7 +71,7 @@ O segmento de setembro usa só o comportamento até 31/08, para não classificar
 
 **Prever quem vai sair já funciona; saber o que faz a pessoa ficar ainda não.** O modelo com a renovação desligada identificou 1.046 das 1.469 saídas em 60 dias a partir de 01/08/2026 com 2.640 alertas (AUC de 0,91; 0,79 entre quem ainda renova). Mas, na campanha de agosto, a taxa de saída em 30 dias do desafio (5,15%) não se distinguiu da do controle (5,45%). Prever o risco não mostra que um contato evita a saída.
 
-**O alerta separa pouco entre os mensais e não chega aos anuais.** Entre os mensais que ainda renovam, 15,6% dos alertados saíram em 60 dias, contra 11,1% do grupo (AUC de 0,613). A AUC de 0,79 entre quem renova mede, em boa parte, o modelo separar mensais de anuais. Os anuais que renovam não recebem nenhum alerta, e 99 deles saíram no mesmo período. O alerta serve para escolher quem entra no teste, não para prometer quem sairia.
+**O alerta separa pouco entre os mensais e não chega aos anuais perto da renovação.** Entre os mensais que ainda renovam, 15,6% dos alertados saíram em 60 dias, contra 11,1% do grupo (AUC de 0,613). A AUC de 0,79 entre quem renova mede, em boa parte, o modelo separar mensais de anuais. Os anuais a até 60 dias da renovação, com ela ligada, não recebem nenhum alerta, e 90 de 797 saíram no mesmo período (11,3%), tanto quanto os mensais. O alerta serve para escolher quem entra no teste, não para prometer quem sairia.
 
 ## 5. Grupos de risco e retorno
 
