@@ -729,13 +729,15 @@ def anexo_ia():
         "titulo": "Anexo · Uso de IA no trabalho e no produto",
         "tabela": [
             ["Onde", "Ferramenta", "O que fez", "Como foi controlado"],
-            ["Análise, código e textos", "agentes de programação (Claude Code)",
-             "escreveram scripts, testes e rascunhos de texto a partir das issues; rodaram a reprodução e as revisões locais de PR",
-             "todo número sai de script versionado; todo PR precisou da aprovação de um integrante; "
-             "commits com a IA como coautora; decisão só com registro do grupo em decisoes.md"],
+            ["Análise, código e textos", "agentes de programação (Claude Code e Codex)",
+             "ajudaram a escrever scripts, testes e rascunhos de texto a partir das issues; rodaram a reprodução e revisões locais de PR",
+             "os números saem de scripts versionados; as mudanças passam por pull request; "
+             "decisão só com registro do grupo em decisoes.md"],
             ["App: rascunho da mensagem", "modelo de linguagem por API (gpt-4o-mini ou Gemini) ou modelo local",
-             "escreve o convite do desafio a partir de segmento, grupo de risco, atividade e tempo de assinatura",
-             "não envia nada; o texto não pode citar score, risco nem desconto; a qualidade do texto ainda não foi avaliada"],
+             "escreve a ação (desafio, pausa, atendimento ou push) a partir de segmento, score, grupo de risco, atividade "
+             "e tempo de assinatura",
+             "não envia nada; não gera o convite por WhatsApp; o texto não pode citar score, risco nem cupom de desconto; "
+             "a qualidade do texto ainda não foi avaliada"],
         ],
         "larguras": [1.3, 1.6, 2.8, 3.3],
         "corpo": 9,

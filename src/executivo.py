@@ -238,10 +238,11 @@ def secao_anexo(d):
             "que não usam informação posterior ao corte."
         )
     linhas.append(
-        "**Uso de IA.** Agentes de programação (Claude Code) escreveram scripts, testes e rascunhos de texto a partir das issues; "
-        "todo número sai de script versionado, todo PR precisou da aprovação de um integrante, e decisão "
-        "só vale com registro do grupo em decisoes.md. No app, um modelo de linguagem escreve o rascunho do convite do desafio, "
-        "sem enviar nada e sem citar score, risco ou desconto; a qualidade do texto ainda não foi avaliada."
+        "**Uso de IA.** Agentes de programação (Claude Code e Codex) ajudaram a escrever scripts, testes e rascunhos de texto "
+        "a partir das issues; os números saem de scripts versionados, as mudanças passam por pull request, e decisão "
+        "só vale com registro do grupo em decisoes.md. No app, um modelo de linguagem escreve o rascunho da ação "
+        "(desafio, pausa, atendimento ou push), sem enviar nada e sem citar score, risco ou cupom de desconto; "
+        "o convite por WhatsApp não é gerado pelo app, e a qualidade do texto ainda não foi avaliada."
     )
     return linhas
 
