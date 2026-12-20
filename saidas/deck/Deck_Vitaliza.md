@@ -7,7 +7,7 @@ Vitaliza · Grupo 01 · Dados até 30/09/2026
 - **5,62%**: churn médio mensal em 2025
 - **6,62%**: churn médio mensal de jan a set/2026
 - **R$ 20,8 mil**: líquidos por mês ligados às 714 saídas de setembro
-- **3,0**: LTV/CAC, estimativa do deck: R$ 23 por mês ÷ churn = R$ 352, sobre CAC de R$ 118
+- **2,98**: LTV/CAC, estimativa do deck: R$ 23 por mês ÷ churn = R$ 352, sobre CAC de R$ 118
 
 ![01_saidas_mes](graficos/01_saidas_mes.svg)
 
@@ -84,7 +84,7 @@ Notas de quem apresenta:
 - **15,5%**: de risco em 60 dias: o limiar do alerta
 - **41%**: das saídas de quem ainda renova são encontradas
 - **16%**: dos alertados, entre quem ainda renova, saem em 60 dias
-- **0,79**: AUC entre quem renova (0,91 em toda a base)
+- **0,613**: AUC entre os mensais que renovam (0,79 com os anuais juntos)
 
 ![04_alerta_confirmado](graficos/04_alerta_confirmado.svg)
 
@@ -97,13 +97,14 @@ Notas de quem apresenta:
 
 - Três razões: alcança quem paga na loja; o contato custa centavos, então alertar quem ficaria custa pouco; e o efeito é medido contra um grupo de controle antes de ampliar.
 - Limiar: percentil 80 da validação, 15,5% (decisão de 16/12). No teste, com 12% o modelo acharia 89% das saídas de quem renova, e não 41%, mas alertaria 4.989 pessoas em vez de 1.854, com 13% de acerto contra 16%. O ganho do desafio só foi medido acima do limiar atual.
-- Quem desliga a renovação recebe uma reação (slide 5), onde está 91% do custo da rodada.
+- Limite do modelo: entre os mensais que renovam, 15,6% dos alertados saíram em 60 dias, contra 11,1% do grupo (AUC 0,613); os anuais perto da renovação não recebem alerta, e 90 de 797 saíram (11,3%). Quem desliga a renovação recebe uma reação (slide 5), 91% do custo da rodada.
 - Marcos propostos: semana 4, consentimento e sorteio prontos; semana 6, início do contato; semana 10, primeira leitura para manter, ajustar ou parar. Se o consentimento atrasar, os outros marcos atrasam junto.
 
 *Fonte: Modelo logístico com a renovação; limiar da validação de 01/05/2026, teste em 01/08/2026. Grupos em 30/09/2026.*
 
 Notas de quem apresenta:
 
+- A AUC de 0,79 entre quem renova junta os dois planos e mede, em boa parte, o modelo separar mensais de anuais. Entre os 5.509 mensais que renovam, a ordenação é fraca: o alerta serve para escolher quem entra no teste, não para prometer quem sairia.
 - Em toda a base, o modelo acha 1.046 das 1.469 saídas; a maior parte das que ficam de fora deste slide são de quem já desligou a renovação e avisa sozinho.
 - As hipóteses por segmento são propostas a testar, não causas medidas.
 - Onde reproduzir: src/retorno_grupos_s5.py e saidas/s5/retorno_grupos/modelo_teste.csv.
@@ -122,8 +123,8 @@ Notas de quem apresenta:
 | Desligou, mensal (no dia) | e-mail: pausa de até 60 dias | metade / metade | sem medida |  | menos de R$ 5 | não estimado |  |  |
 | Não acordar; demais | nenhum contato; push semanal | 722; 9.705 |  |  | R$ 0 | só acompanhar |  |  |
 
-- ROI (saldo ÷ custo): −100% sem efeito, +22% com o de 30 dias, +106% com o de 52. Quem fica vale 3 meses de contribuição; a religação do anual, 12.
-- O saldo de 30 dias depende do WhatsApp, cujo ganho (religação, medido em e-mail e push) não se distingue de zero. Sem ele: −R$ 1.478. O atendimento é 70% do custo, não tem ganho medido e só se paga com 11,8 p.p.: é custo de aprender.
+- Proposta ao Conselho: aprovar uma rodada de teste de R$ 4.721, sem ampliar antes da leitura da semana 10. O saldo de 30 dias depende do WhatsApp, cujo ganho (religação, medido em e-mail e push) não se distingue de zero; sem ele, −R$ 1.478. Em jogo: R$ 431 mil de LTV em risco em 60 dias nos grupos com contato (R$ 111 mil no em risco), perda esperada e não receita garantida.
+- ROI (saldo ÷ custo): −100% sem efeito, +22% com o de 30 dias, +106% com o de 52. Quem fica vale 3 meses de contribuição; a religação do anual, 12. O atendimento é 70% do custo, não tem ganho medido e só se paga com 11,8 p.p.: é custo de aprender.
 - Orçamento: R$ 8.286 com todos os meses grátis (21% de R$ 40.000); pior caso com cupom, R$ 19.068 (48%). IA: R$ 68 na rodada, premissa de R$ 0,02 por pessoa até a cotação do provedor.
 - KPIs: permanência em 30 e 60 dias contra o controle, ganho em p.p., religação, resgate, descadastro e payback. A semana 10 não amplia: ampliar só com as rodadas somadas, intervalo de 95% acima de zero e ganho acima do empate (proposta). Reavaliar todo mês.
 
@@ -131,6 +132,7 @@ Notas de quem apresenta:
 
 Notas de quem apresenta:
 
+- LTV em risco: contribuição ÷ churn mensal do plano em 2026 × chance de saída em 60 dias, pessoa a pessoa (decisão de 19/12). R$ 320 mil dos R$ 431 mil são dos que desligaram e vencem em breve. Conta aberta na aba "LTV em risco" da planilha de ROI.
 - Payback com o efeito de 52 dias: 1,8 mês.
 - Uma rodada sozinha quase não decide: se o ganho for real, o intervalo de 95% do desafio exclui zero em cerca de 16% das vezes em 30 dias e 42% em 52.
 - Em caixa, a contribuição do WhatsApp só entra na renovação anual; sem ela, o desafio cobre R$ 3.242 dos R$ 4.721 em 3 meses.
@@ -146,7 +148,7 @@ Notas de quem apresenta:
 | Limites do dado: a loja não informa o motivo; efeitos recortados depois do sorteio | segmentos e causas são hipóteses | o ganho some no controle novo | tratar tudo como teste; não inferir motivo |
 | Acordar quem ficaria: o convite antecipar a saída | 1.564 convidados; 722 ficam de fora (R$ 12.570 por mês) | convidados ficando menos que o controle (IC 95%), ou 10 ou mais saídas no Não acordar em 60 dias (propostos) | parar o convite e manter o Não acordar sem contato |
 | LGPD: base legal e consentimento por canal ainda pendentes | sem consentimento, as listas de contato encolhem | descadastro, reclamação, cadastro sem aceite | não ligar o envio antes das checagens (anexo) |
-| Degradação do modelo, ou apoio em quem já desligou | AUC de 0,91 no total e 0,79 entre quem renova | AUC de quem renova e não recebeu ação abaixo de 0,74 (limite proposto) | medir todo mês, com o controle ponderado, e retreinar |
+| Degradação do modelo, ou apoio em quem já desligou | AUC de 0,91 no total, 0,79 entre quem renova e 0,613 entre os mensais que renovam; nenhum alerta nos anuais perto da renovação | AUC de quem renova e não recebeu ação abaixo de 0,74 (limite proposto) | medir todo mês, com o controle ponderado, e retreinar |
 
 - “Por que não dar cupom aos 2.071 em risco?” Se todos resgatassem, custaria R$ 74.432, acima do teto de R$ 40.000; e o cupom só supera o desafio com resgate abaixo de 4% (efeito de 30 dias) ou 8% (52 dias).
 - Se a premissa mais frágil falhar: sem efeito só no WhatsApp, o saldo vai a −R$ 1.478; sem efeito nenhum, a −R$ 4.721, e a recomendação passa a ser medir antes de gastar mais.
@@ -162,18 +164,18 @@ Notas de quem apresenta:
 
 ## Anexo A · Diário de decisões
 
-| Data | Decisão | Alternativa descartada | Quem defendeu | Quem decidiu |
-|---|---|---|---|---|
-| 13/12 | Nomes dos segmentos: os quatro atuais, sem subdividir os Distantes (mudou depois da devolutiva da semana 5) | rótulos de trabalho e subdivisão dos Distantes | — | Kiril, Claudinne, John e Leonardo |
-| 16/12 | Modelo: Regressão logística atual, com a renovação desligada; a AUC entre quem ainda renova aparece ao lado da geral | Manter sem a renovação (precisão 31,2%, recall 66,1%); boosting (AUC 0,923), mais difícil de explicar | Kiril | Kiril, Claudinne, John e Leonardo |
-| 16/12 | Limiar: Percentil 80 da validação: 15,5% | 20,7%, do modelo sem renovação | Kiril | Kiril, Claudinne, John e Leonardo |
-| 16/12 | Grupos de risco: Os cinco acima, com a renovação como primeira divisão | Dividir os mensais em com e sem alerta, que separava pouco (13,4% × 10,1% de saída) | Kiril | Kiril, Claudinne, John e Leonardo |
-| 16/12 | Prevenção: Desafio de treino; cupom só numa amostra de 300. Os ganhos de agosto são hipóteses | Cupom para todos: com resgate total, passaria do teto de R$ 40 mil | Kiril | Kiril, Claudinne, John e Leonardo |
-| 16/12 | Recuperação: Atendimento e 1 mês grátis (150), pausa e WhatsApp, todos em teste | Desafio ou cupom: em agosto, sem efeito distinguível de zero em quem tinha desligado | Kiril | Kiril, Claudinne, John e Leonardo |
-| 16/12 | Retorno: 3 meses de contribuição; 12 meses na religação do anual; efeito zero, de 30 e de 52 dias; WhatsApp como cenário | Valor por toda a permanência | Kiril; Leonardo (WhatsApp) | Kiril, Claudinne, John e Leonardo |
-| 16/12 | Teto: Conta o mês grátis de todos os atendidos: máximo de R$ 19.068, 48% dos R$ 40 mil | Contar só o mês grátis esperado | John | Kiril e John |
+| Data | Decisão | Evidência que decidiu | Alternativa descartada | Quem defendeu | Quem decidiu |
+|---|---|---|---|---|---|
+| 13/12 | Nomes dos segmentos: os quatro atuais, sem subdividir os Distantes (mudou depois da devolutiva da semana 5) | devolutiva do Artefato 1: descrever pessoas pelo uso, antes do churn | rótulos de trabalho e subdivisão dos Distantes | — | Kiril, Claudinne, John e Leonardo |
+| 16/12 | Modelo: Regressão logística atual, com a renovação desligada; a AUC entre quem ainda renova aparece ao lado da geral | teste de 01/08: AUC de 0,910 e precisão de 39,6% com a renovação, contra 0,872 e 31,2% sem ela | Manter sem a renovação (precisão 31,2%, recall 66,1%); boosting (AUC 0,923), mais difícil de explicar | Kiril | Kiril, Claudinne, John e Leonardo |
+| 16/12 | Limiar: Percentil 80 da validação: 15,5% | validação de 01/05: alerta 20% dos pagantes e acha 65% das saídas | 20,7%, do modelo sem renovação | Kiril | Kiril, Claudinne, John e Leonardo |
+| 16/12 | Grupos de risco: Os cinco acima, com a renovação como primeira divisão | teste de 01/08: 15,6% dos alertados saíram em 60 dias, contra 4,3% de quem renova sem alerta | Dividir os mensais em com e sem alerta, que separava pouco (13,4% × 10,1% de saída) | Kiril | Kiril, Claudinne, John e Leonardo |
+| 16/12 | Prevenção: Desafio de treino; cupom só numa amostra de 300. Os ganhos de agosto são hipóteses | agosto, em quem estava em risco: desafio +2,1 p.p. (IC 95%: −1,7 a 6,0) de permanência em 30 dias; cupom +3,6 p.p. (IC 95%: −0,1 a 7,4), a um custo maior | Cupom para todos: com resgate total, passaria do teto de R$ 40 mil | Kiril | Kiril, Claudinne, John e Leonardo |
+| 16/12 | Recuperação: Atendimento e 1 mês grátis (150), pausa e WhatsApp, todos em teste | agosto, em quem tinha desligado: religação +0,9 p.p. (IC 95%: −2,7 a 4,4) | Desafio ou cupom: em agosto, sem efeito distinguível de zero em quem tinha desligado | Kiril | Kiril, Claudinne, John e Leonardo |
+| 16/12 | Retorno: 3 meses de contribuição; 12 meses na religação do anual; efeito zero, de 30 e de 52 dias; WhatsApp como cenário | a campanha de agosto foi medida até 52 dias; valor além de alguns meses seria extrapolação | Valor por toda a permanência | Kiril; Leonardo (WhatsApp) | Kiril, Claudinne, John e Leonardo |
+| 16/12 | Teto: Conta o mês grátis de todos os atendidos: máximo de R$ 19.068, 48% dos R$ 40 mil | pior caso de R$ 19.068 no mês, 48% do orçamento de R$ 40.000 | Contar só o mês grátis esperado | John | Kiril e John |
 
-*Fonte: Registro de decisões do grupo (decisoes.md), issues 15 e 50.*
+*Fonte: Registro de decisões do grupo (decisoes.md), issues 15 e 50; evidências das saídas do modelo e da campanha.*
 
 ## Anexo · LGPD: seis checagens e duas lacunas
 
@@ -189,6 +191,15 @@ Notas de quem apresenta:
 | 8. Lacuna: dado de saúde no cadastro | Nenhum campo do texto livre do cadastro (objetivo_texto) entra em segmento, score, grupo ou mensagem; os retratos descrevem o que foi dito, e não decidem contato | Jurídico (classificação) | Atendida no desenho; classificação pendente |
 
 *Fonte: Plano de intervenção. Não é parecer jurídico.*
+
+## Anexo · Uso de IA no trabalho e no produto
+
+| Onde | Ferramenta | O que fez | Como foi controlado |
+|---|---|---|---|
+| Análise, código e textos | agentes de programação (Claude Code e Codex) | ajudaram a escrever scripts, testes e rascunhos de texto a partir das issues; rodaram a reprodução e revisões locais de PR | os números saem de scripts versionados; as mudanças passam por pull request; decisão só com registro do grupo em decisoes.md |
+| App: rascunho da mensagem | modelo de linguagem por API (gpt-4o-mini ou Gemini) ou modelo local | escreve a ação (desafio, pausa, atendimento ou push) a partir de segmento, score, grupo de risco, atividade e tempo de assinatura | não envia nada; não gera o convite por WhatsApp; o texto não pode citar score, risco nem cupom de desconto; a qualidade do texto ainda não foi avaliada |
+
+*Fonte: Histórico do repositório; app/inferencia.py; docs/entregas/anexo_b_ia_s10.md.*
 
 ## Anexo · Quem responde por cada frente
 

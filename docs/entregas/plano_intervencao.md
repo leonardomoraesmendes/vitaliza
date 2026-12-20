@@ -46,6 +46,14 @@ Como ler:
 
 Sem o cupom, o mês custa R$ 8.286, contando o mês grátis de todos os 150 atendidos (21% dos R$ 40.000). Com o cupom no pior caso, R$ 19.068 (48%). O WhatsApp usa 1.395 das 1.500 mensagens (93%), e o atendimento, 150 dos 300 (50%).
 
+### O que está em jogo
+
+**R$ 431 mil de LTV em risco em 60 dias nos três grupos com contato, R$ 111 mil no grupo da renovação ligada em risco.** É a perda esperada, não receita garantida: para cada pessoa, a contribuição mensal dividida pelo churn mensal do plano em 2026 (anual 3,32%, mensal 10,86%) e multiplicada pela chance de saída em 60 dias. A maior parte, R$ 320 mil, está em quem desligou a renovação e vence em breve. A conta está aberta na aba "LTV em risco" da [planilha de ROI](../../saidas/deck/ROI_Vitaliza.xlsx), que mostra ao lado a leitura com o churn médio.
+
+### Custo de IA
+
+A IA gera o rascunho da mensagem de cada tratado. O custo de uma chamada é o número de tokens de entrada (instruções, exemplos e o contexto da pessoa) e de saída multiplicado pelo preço do provedor. O app limita a resposta a 70 tokens, exceto no Gemini, e devolve o uso de tokens de cada chamada, o que permite medir o custo real na primeira rodada. A infraestrutura já está nos R$ 4,20 de custo de servir, que o enunciado define como infraestrutura, conteúdo e suporte. Até a cotação, a premissa é de R$ 0,02 por tratado: R$ 68 na rodada (3.409 tratados, contando a amostra do cupom).
+
 ### Limite do teste de atendimento
 
 Com 150 atendidos e 150 de controle, um ganho de 10 pontos aparece em cerca de 80% das vezes na religação (base de 4,9%, 7 de 142 anuais no controle de agosto) e em cerca de 39% na permanência (base de 48,6% de saída em 30 dias, no mesmo controle). Teste exato de Fisher, bilateral, com 5% de significância. Na religação, o ganho de 11,8 pontos, que paga a ação, aparece em 90% das vezes; na permanência, o teste deixa passar mais da metade dos ganhos de 10 pontos. Por isso a religação é a métrica do atendimento, e a permanência só acompanha.
@@ -189,4 +197,4 @@ Proposta deste plano, a confirmar pelo grupo: a primeira leitura decide só mant
 - Como a pessoa que paga pela loja religa a renovação: o enunciado diz que o cancelamento é feito nas configurações da loja, fora do app. Confirmar se o mesmo vale para religar, para o atendimento orientar o passo certo.
 - Oferta do WhatsApp para quem desligou e vence depois: a proposta é o plano de treino personalizado, que não tem custo direto; o grupo ainda não decidiu.
 - Retorno da pausa: não há estimativa, porque o efeito da pausa não foi medido.
-- Custo de IA e de preparação: cotar pelo provedor escolhido e pela operação real.
+- Custo de IA e de preparação: cotar pelo provedor escolhido e pela operação real; na IA, medir os tokens da primeira rodada.

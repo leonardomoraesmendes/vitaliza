@@ -4,6 +4,7 @@ Uso: python src/planilha_roi.py (depois de python src/reproduzir_entrega_s10.py)
 Saída: saidas/deck/ROI_Vitaliza.xlsx. As entradas saem das funções de retorno_grupos_s5.py, com todas
 as casas; os resultados são fórmulas, para que trocar uma premissa mude a conta. Só agregados.
 """
+import json
 import re
 import warnings
 import zipfile
@@ -21,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 JOHN = ROOT / "dados/saidas/s5_john"
 CHURN_VALOR = ROOT / "dados/saidas/s5_churn_valor"
 SAIDA = ROOT / "saidas/deck/ROI_Vitaliza.xlsx"
+LTV_EM_RISCO = ROOT / "dados/saidas/s10/ltv_em_risco.json"  # lido pelo deck e pelo executivo
 DATA_FIXA = datetime(2026, 9, 30)  # data do corte; mantém o arquivo igual a cada geração
 
 REAIS = '"R$" #,##0.00;-"R$" #,##0.00'
@@ -52,6 +54,17 @@ def estavel(numero):
 
 def br(numero):
     return f"{numero:.2f}".replace(".", ",").replace("-", "−")
+
+
+def ltv_em_risco(grupos, churn_plano):
+    """O mesmo cálculo da aba "LTV em risco": por grupo, soma de contribuição × chance de saída ÷ churn do plano."""
+    por_grupo = {g["nome"]: sum(g[f"soma_risco_{plano}"] / churn_plano[plano] for plano in PLANOS) for g in grupos}
+    return {"por_grupo": por_grupo, "com_contato": sum(por_grupo[g] for g in GRUPOS_COM_CONTATO)}
+
+
+def em_mil(valor):
+    """Forma única de escrever o LTV em risco no deck, no executivo e no plano."""
+    return f"R$ {round(valor / 1000):d} mil"
 
 
 def controle_agosto(eventos, periodos, uso, pontuar, limiar):
@@ -513,7 +526,11 @@ def montar(d, destino=SAIDA):
 
 
 def main():
-    montar(entradas())
+    d = entradas()
+    montar(d)
+    LTV_EM_RISCO.parent.mkdir(parents=True, exist_ok=True)
+    LTV_EM_RISCO.write_text(json.dumps(ltv_em_risco(d["grupos"], d["churn_plano"]), ensure_ascii=False, indent=2),
+                            encoding="utf-8")
     print(f"Planilha gravada em {SAIDA.relative_to(ROOT).as_posix()}")
 
 

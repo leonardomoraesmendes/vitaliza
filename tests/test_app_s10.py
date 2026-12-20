@@ -57,6 +57,20 @@ class TestContratos(unittest.TestCase):
         self.assertIn('"atividades_mes_fechado": 4',a)
         self.assertIn('não tratar como recém-chegado',b)
 
+    def test_tom_do_segmento_vem_do_plano_e_fica_fora_do_contexto(self):
+        from ofertas import TOM
+        plano = (Path(__file__).resolve().parents[1] / "docs/entregas/plano_intervencao.md").read_text(encoding="utf-8")
+        tabela = plano[plano.index("### Tom por segmento"):plano.index("### O que nenhuma mensagem diz")]
+        for segmento in TOM:
+            self.assertIn(f"**{segmento}**", tabela)
+        chamadas = []
+        def fake(req, timeout): chamadas.append(json.loads(req.data)); return Response()
+        for segmento in TOM:
+            with patch("inferencia.urlopen", side_effect=fake):
+                inferencia.gerar(dict(persona=segmento, grupo="Renovação ligada, em risco", score=0.2,
+                                      atividades=2, tempo_assinatura_dias=200))
+            self.assertIn(TOM[segmento], chamadas[-1]["messages"][-1]["content"])
+
     def test_rota_openai_recebe_seis_campos_sem_identificador(self):
         perfil = dict(persona="Distantes", grupo="Renovação ligada, em risco", score=0.25,
                       atividades=3, tempo_assinatura_dias=100, perfil_id="V99999")

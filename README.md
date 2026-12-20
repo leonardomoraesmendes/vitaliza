@@ -8,6 +8,8 @@ Business case do Módulo 2 do MBA em IA e Dados para Negócios do Inteli, feito 
 |---|---|
 | Entender os achados em dez minutos | [Relatório executivo](saidas/executivo/Executivo_Vitaliza.pdf) |
 | Ver a proposta ao Conselho | [Deck](saidas/deck/Deck_Vitaliza.pdf), também em [HTML com as notas de quem apresenta](saidas/deck/Deck_Vitaliza.html) |
+| Ver o que fazer com cada grupo e quanto custa | [Plano de intervenção](docs/entregas/plano_intervencao.md) e [planilha de ROI](saidas/deck/ROI_Vitaliza.xlsx), com as fórmulas abertas |
+| Ver o app que gera o rascunho da mensagem | [Captura](saidas/deck/Vitaliza_App_D00004_Sintetico.png) e [como rodar](#o-app) |
 | Refazer todos os números | [Reproduzir a entrega](#reproduzir-a-entrega) |
 | Saber por que um dado foi tratado de certo jeito | [`decisoes.md`](decisoes.md) |
 
@@ -29,7 +31,7 @@ O case pede respostas a quatro perguntas: **quem vai sair, em quem vale a pena a
 
 **A proposta começa pela prevenção barata e mede o efeito antes de ampliar.** A carteira foi dividida em cinco grupos de risco, cada um com uma ação, e toda ação com contato é testada contra um grupo de controle. A primeira rodada custa R$ 4.721 e se paga em sete meses se o ganho observado em agosto se repetir, o que ainda é hipótese.
 
-Os números completos, com gráficos e ressalvas, estão no [executivo](saidas/executivo/Executivo_Vitaliza.pdf).
+Os números completos, com gráficos e ressalvas, estão no executivo.
 
 ## As perguntas do case e onde estão as respostas
 
@@ -40,11 +42,11 @@ O enunciado desdobra as quatro perguntas em oito objetivos. A coluna "Situação
 | 1 | Quantos assinantes há e quanto se perde por mês, por plano e por canal? | Análise descritiva, qualidade de dados, reconstrução da situação por eventos | Respondida | Executivo, seção 1; [notebook 01](notebooks/01_pagantes_ativos.ipynb) |
 | 2 | Por que o churn subiu em 2026? | Análise exploratória e diagnóstica | Parcial: associações com o uso e com o reajuste, sem causa comprovada | Executivo, seção 1; deck, slide 1 |
 | 3 | Quem são os assinantes? | Clusterização (K-means, k = 4) | Respondida | Executivo, seções 2 e 3; [método](docs/entregas/clusterizacao_s5.md); [notebook 08](notebooks/08_clusterizacao.ipynb) |
-| 4 | Quem vai sair nos 60 dias seguintes? | Classificação supervisionada com validação temporal | Respondida | Executivo, seção 4; [guia da S10](docs/entregas/entrega_s10.md); [notebook 09](notebooks/09_entrega_s10.ipynb) |
+| 4 | Quem vai sair nos 60 dias seguintes? | Classificação supervisionada com validação temporal | Respondida | Executivo, seção 4; [modelo no guia da S10](docs/entregas/entrega_s10.md#modelo-de-saída-em-60-dias); [notebook 09](notebooks/09_entrega_s10.ipynb) |
 | 5 | Texto e imagem melhoram a previsão o bastante para pagar o custo? | Extração com IA generativa e contagem de pixels | Não feita: o texto do cadastro foi classificado por regras, só para descrever os segmentos, e os heatmaps não foram usados | [Personas](docs/entregas/personas_s5.md) |
 | 6 | Quem contatar, com qual oferta, e quem deixar quieto? | Uplift a partir do experimento de 10/08/2026 | Parcial: efeito médio da campanha por grupo, sem modelo de uplift por pessoa | Executivo, seções 5 e 6; deck, slides 3 e 4 |
-| 7 | Quanto a ação rende em reais? | Avaliação por lucro, com as premissas do enunciado | Respondida como cenário | Executivo, seção 5; deck, slide 5 |
-| 8 | O que dizer a cada pessoa? | Geração de mensagens com IA generativa | Parcial: o app gera um rascunho para o desafio de treino; a qualidade do texto não foi avaliada | [Anexo B](docs/entregas/anexo_b_ia_s10.md); [app](app/) |
+| 7 | Quanto a ação rende em reais? | Avaliação por lucro, com as premissas do enunciado | Respondida como cenário | Executivo, seção 5; deck, slide 5; planilha de ROI |
+| 8 | O que dizer a cada pessoa? | Geração de mensagens com IA generativa | Parcial: o app gera o rascunho das ações com contato, no tom de cada segmento; a qualidade do texto não foi avaliada | [Anexo B](docs/entregas/anexo_b_ia_s10.md); [app](#o-app) |
 
 O enunciado completo está em [`docs/enunciado.md`](docs/enunciado.md); em caso de dúvida, vale o [PDF oficial](docs/Vitaliza%20-%20Enunciado%20do%20case.pdf).
 
@@ -100,6 +102,7 @@ python src/reproduzir_entrega_s10.py
 python src/churn_valor_segmentos_s10.py
 python src/pendencias_qualidade_s5.py
 python src/retorno_grupos_s5.py
+python src/planilha_roi.py
 python src/executivo.py
 python src/deck.py
 ```
@@ -112,6 +115,7 @@ Rode a instalação mesmo num ambiente que já existia: quando o `requirements.t
 | `churn_valor_segmentos_s10.py` | Churn, contribuição e renovação por segmento | `dados/saidas/s5_churn_valor/` |
 | `pendencias_qualidade_s5.py` | As três dúvidas de qualidade que ficaram em aberto | `dados/processados/s5_pendencias/` |
 | `retorno_grupos_s5.py` | Grupos de risco, custo e retorno das ações | `saidas/s5/retorno_grupos/` |
+| `planilha_roi.py` | Planilha de ROI e o LTV em risco que o executivo e o deck citam | `saidas/deck/`, `dados/saidas/s10/` |
 | `executivo.py` | Relatório executivo, em Markdown e PDF, com os gráficos | `saidas/executivo/` |
 | `deck.py` | Deck, em Markdown, HTML e PDF, com os gráficos | `saidas/deck/` |
 
@@ -151,7 +155,7 @@ vitaliza-grupo-01/
 ├── tests/             testes das regras de negócio e do código de apoio
 ├── saidas/
 │   ├── executivo/     relatório executivo: a entrega
-│   ├── deck/          deck ao Conselho: a entrega
+│   ├── deck/          deck ao Conselho, planilha de ROI e captura do app: a entrega
 │   ├── s10/           versão anterior da entrega, com os anexos de método e de exploração
 │   └── s5/            entrega parcial da semana 5
 └── .github/           modelos de issue e de PR, donos das frentes e verificações automáticas
@@ -167,7 +171,7 @@ vitaliza-grupo-01/
 - Nos treinos, o Garmin grava em UTC e o app em horário de Brasília; sem corrigir isso, 9.383 treinos duplicados ficam invisíveis.
 - Nenhuma análise usa dado posterior a 30/09/2026, para que o modelo não aprenda com o futuro.
 
-A lista completa, com critérios e linhas afetadas, está em [`decisoes.md`](decisoes.md); as regras de análise estão no [`AGENTS.md`](AGENTS.md).
+A lista completa, com critérios e linhas afetadas, está em `decisoes.md`; as regras de análise estão no [`AGENTS.md`](AGENTS.md).
 
 **Toda mudança passa por revisão.** Cada tarefa nasce de uma issue, com pergunta, arquivos, regras, saída e critério de pronto. A mudança entra por pull request, com a aprovação de um colega e a verificação automática de higiene: notebook sem saída, nada de `dados/` no Git e nenhum arquivo acima de 5 MB. Outra verificação roda os testes em macOS, Linux e Windows.
 
@@ -180,8 +184,8 @@ A lista completa, com critérios e linhas afetadas, está em [`decisoes.md`](dec
 | Qualidade, exploração e clusterização | Leonardo | Kiril | [Clusterização](docs/entregas/clusterizacao_s5.md); notebooks 01 a 06 e [08](notebooks/08_clusterizacao.ipynb); [exploração visual](saidas/s10/anexos/exploracao/Exploracao_visual.html) |
 | Personas | Kiril | Leonardo | [Personas](docs/entregas/personas_s5.md); [conferência](docs/entregas/conferencia_personas_kiril_s5.md); [revisão](docs/entregas/revisao_qualidade_personas_kiril_s5.md); [personas e valor](docs/entregas/integracao_personas_s5.md) |
 | Checagens de qualidade | Claudinne | John | [Qualidade e metodologia](docs/entregas/qualidade_metodologia_s5.md); [checagens](docs/entregas/qualidade_claudinne_s5.md) |
-| Preparação, diagnóstico, valor e modelo | John | Claudinne | [Valor e priorização](docs/entregas/valor_priorizacao_s5.md); [guia da S10](docs/entregas/entrega_s10.md); [churn e valor por segmento](docs/entregas/churn_valor_segmentos_s10.md); [validação técnica](docs/entregas/validacao_tecnica_s10.md); notebooks [07](notebooks/07_preparacao_diagnostico_john.ipynb) e [09](notebooks/09_entrega_s10.ipynb); [app](app/) |
-| Documentos coletivos | Todos | Qualquer integrante | Executivo; deck; [retorno por grupo de risco](docs/entregas/retorno_grupos_s5.md); [plano de intervenção](docs/entregas/plano_intervencao.md); [`decisoes.md`](decisoes.md) |
+| Preparação, diagnóstico, valor e modelo | John | Claudinne | [Valor e priorização](docs/entregas/valor_priorizacao_s5.md); guia da S10; [churn e valor por segmento](docs/entregas/churn_valor_segmentos_s10.md); [validação técnica](docs/entregas/validacao_tecnica_s10.md); notebooks [07](notebooks/07_preparacao_diagnostico_john.ipynb) e [09](notebooks/09_entrega_s10.ipynb); app |
+| Documentos coletivos | Todos | Qualquer integrante | Executivo; deck; [retorno por grupo de risco](docs/entregas/retorno_grupos_s5.md); plano de intervenção; `decisoes.md` |
 
 O arquivo [`.github/CODEOWNERS`](.github/CODEOWNERS) aplica esse mapa nos pull requests.
 
@@ -200,5 +204,5 @@ O arquivo [`.github/CODEOWNERS`](.github/CODEOWNERS) aplica esse mapa nos pull r
 
 O executivo e o deck substituem as versões anteriores, que ficam no repositório como histórico.
 
-- **Semana 10, primeira versão:** [guia](docs/entregas/entrega_s10.md), [executivo](saidas/s10/Executivo_Vitaliza.pdf), [deck](saidas/s10/Board_Vitaliza.pdf), [método e evidências](saidas/s10/anexos/Metodo_e_evidencias.pdf), [decisões pendentes da época](docs/entregas/revisao_conjunta_s10.md) e anexos [A](docs/entregas/anexo_a_decisoes_s10.md) e [B](docs/entregas/anexo_b_ia_s10.md). A planilha `saidas/s10/anexos/ROI_Vitaliza.xlsx` guarda a simulação do piloto com Recém-chegados, que a proposta atual substituiu.
+- **Semana 10, primeira versão:** [executivo](saidas/s10/Executivo_Vitaliza.pdf), [deck](saidas/s10/Board_Vitaliza.pdf), [método e evidências](saidas/s10/anexos/Metodo_e_evidencias.pdf), [decisões pendentes da época](docs/entregas/revisao_conjunta_s10.md) e anexos [A](docs/entregas/anexo_a_decisoes_s10.md) e [B](docs/entregas/anexo_b_ia_s10.md). A planilha `saidas/s10/anexos/ROI_Vitaliza.xlsx` guarda a simulação do piloto com Recém-chegados, que a proposta atual substituiu.
 - **Semana 5, entrega parcial:** [pacote coletivo](docs/entregas/entrega_coletiva_s5.md), com apresentação, relatório e cartões de persona em `saidas/s5/`, e [validação e limites](docs/entregas/revisao_final_s5.md). Os nomes de segmento usados ali são anteriores aos definidos em 13/12/2026.

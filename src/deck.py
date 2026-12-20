@@ -26,6 +26,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
 
 import retorno_grupos_s5 as risco
+from planilha_roi import LTV_EM_RISCO, em_mil
 from preparar_diagnostico_s5 import FEES, money_cents, timestamps
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -201,6 +202,17 @@ def modelo():
     return m, renovam
 
 
+def limite_do_modelo():
+    """Quem renova, no teste de 01/08/2026, por plano: onde o alerta separa pouco e onde ele não chega."""
+    j = ler_json(MODELO)
+    mensais = j["logistica_renovacao"]["mensais_renovam"]
+    perto = next(e for e in j["erros_por_estrato"] if not e["desligada"] and e["plano"] == "anual_perto")
+    assert perto["alertas"] == 0, "algum anual perto da renovação passou a receber alerta: reescreva o texto"
+    return {"auc": mensais["auc"], "precisao": mensais["precisao"] * 100,
+            "base": mensais["saidas"] / mensais["n"] * 100, "mensais": mensais["n"],
+            "perto": {"n": perto["n"], "saidas": perto["saidas"], "taxa": perto["saidas"] / perto["n"] * 100}}
+
+
 def saidas_por_canal():
     canal = csv(JOHN, "churn_por_canal_mes.csv").query("'2026-06' <= mes <= '2026-09'").groupby("canal_cobranca").perdas.sum()
     return float(canal[["app_store", "google_play"]].sum()), float(canal[["web_cartao", "web_pix"]].sum())
@@ -259,7 +271,7 @@ def slide_diagnostico():
             (f"{br(ano.loc[2026], 2)}%", "churn médio mensal de jan a set/2026"),
             ("R$ " + br(ler_json(S10)["liquido_perdido_set"] / 1000, 1) + " mil",
              f"líquidos por mês ligados às {br(set_.perdas)} saídas de setembro"),
-            (br(ltv / CAC, 1), f"LTV/CAC, estimativa do deck: {rs(contrib)} por mês ÷ churn = {rs(ltv)}, sobre CAC de R$ {CAC}"),
+            (br(ltv / CAC, 2), f"LTV/CAC, estimativa do deck: {rs(contrib)} por mês ÷ churn = {rs(ltv)}, sobre CAC de R$ {CAC}"),
         ],
         "graficos": [("01_saidas_mes", barras(
             "Saídas de assinantes por mês, jan/2025 a set/2026", nomes, [float(v) for v in mensal.perdas], 880, 190,
@@ -409,6 +421,7 @@ def slide_caminhos():
 def slide_recomendacao():
     tabela_risco, datas, limiar = cruzamento()[:3]
     m, r = modelo()
+    lim = limite_do_modelo()
     em_risco = tabela_risco["Renovação ligada, em risco"]
     acoes, total, _ = custos_rodada()
     atual, menor = datas["2026-08-01"]["atual"], datas["2026-08-01"]["menor"]
@@ -429,7 +442,7 @@ def slide_recomendacao():
             (f"{br(limiar * 100, 1)}%", "de risco em 60 dias: o limiar do alerta"),
             (f"{br(r['recall'] * 100)}%", "das saídas de quem ainda renova são encontradas"),
             (f"{br(r['precisao'] * 100)}%", "dos alertados, entre quem ainda renova, saem em 60 dias"),
-            (br(r["auc"], 2), f"AUC entre quem renova ({br(m.auc, 2)} em toda a base)"),
+            (br(lim["auc"], 3), f"AUC entre os mensais que renovam ({br(r['auc'], 2)} com os anuais juntos)"),
         ],
         "graficos": [("04_alerta_confirmado", agrupado(
             "Saíram em 60 dias (%): alertados pelo modelo × quem renova sem alerta",
@@ -447,16 +460,31 @@ def slide_recomendacao():
             f"{br(LIMIAR_DE_COMPARACAO * 100)}% o modelo acharia {br(menor['recall'])}% das saídas de quem renova, e não "
             f"{br(atual['recall'])}%, mas alertaria {br(menor['alertados'])} pessoas em vez de {br(atual['alertados'])}, com "
             f"{br(menor['precisao'])}% de acerto contra {br(atual['precisao'])}%. O ganho do desafio só foi medido acima do limiar atual.",
-            f"Quem desliga a renovação recebe uma reação (slide 5), onde está {br(reacao)}% do custo da rodada.",
+            f"Limite do modelo: entre os mensais que renovam, {br(lim['precisao'], 1)}% dos alertados saíram em 60 dias, contra "
+            f"{br(lim['base'], 1)}% do grupo (AUC {br(lim['auc'], 3)}); os anuais perto da renovação não recebem alerta, e "
+            f"{br(lim['perto']['saidas'])} de {br(lim['perto']['n'])} saíram ({br(lim['perto']['taxa'], 1)}%). Quem desliga a renovação recebe uma reação (slide 5), "
+            f"{br(reacao)}% do custo da rodada.",
             "Marcos propostos: semana 4, consentimento e sorteio prontos; semana 6, início do contato; semana 10, primeira leitura "
             "para manter, ajustar ou parar. Se o consentimento atrasar, os outros marcos atrasam junto.",
         ],
         "fonte": "Modelo logístico com a renovação; limiar da validação de 01/05/2026, teste em 01/08/2026. Grupos em 30/09/2026.",
-        "notas": [f"Em toda a base, o modelo acha {br(m.saidas_capturadas)} das {br(m.saidas_60d)} saídas; a maior parte das que "
+        "notas": [f"A AUC de {br(r['auc'], 2)} entre quem renova junta os dois planos e mede, em boa parte, o modelo separar "
+                  f"mensais de anuais. Entre os {br(lim['mensais'])} mensais que renovam, a ordenação é fraca: o alerta serve para "
+                  "escolher quem entra no teste, não para prometer quem sairia.",
+                  f"Em toda a base, o modelo acha {br(m.saidas_capturadas)} das {br(m.saidas_60d)} saídas; a maior parte das que "
                   "ficam de fora deste slide são de quem já desligou a renovação e avisa sozinho.",
                   "As hipóteses por segmento são propostas a testar, não causas medidas.",
                   "Onde reproduzir: src/retorno_grupos_s5.py e saidas/s5/retorno_grupos/modelo_teste.csv."],
     }
+
+
+def ltv_em_risco():
+    """LTV em risco em 60 dias, gravado por src/planilha_roi.py com a mesma conta da planilha; o plano cita o mesmo número."""
+    ltv = ler_json(LTV_EM_RISCO)
+    total, em_risco = em_mil(ltv["com_contato"]), em_mil(ltv["por_grupo"]["Renovação ligada, em risco"])
+    plano = PLANO.read_text(encoding="utf-8")
+    assert total in plano and em_risco in plano, "o plano cita outro LTV em risco: atualize o plano"
+    return total, em_risco, em_mil(ltv["por_grupo"]["Renovação desligada, vence em breve"])
 
 
 def custos_rodada():
@@ -512,6 +540,7 @@ def slide_plano():
     ia = float(premissas["ia_por_tratado"]) * (acoes.loc["total sem o cupom", "tratados"] + amostra)
     roi = [total[c] / total.custo_fixo * 100 for c in ("resultado_zero", "resultado_30 dias", "resultado_52 dias")]
     cenarios = [float(total.resultado_zero), float(total["resultado_30 dias"]), float(total["resultado_52 dias"])]
+    ltv_total, ltv_risco, ltv_breve = ltv_em_risco()
     return {
         "titulo": f"A rodada custa {rs(total.custo_fixo)} e se paga em {br(total['payback_meses_30 dias'], 1)} meses "
                   "se o efeito de 30 dias se repetir",
@@ -541,11 +570,13 @@ def slide_plano():
         "corpo": 7.9,
         "texto": 9.4,
         "pontos": [
+            f"Proposta ao Conselho: aprovar uma rodada de teste de {rs(total.custo_fixo)}, sem ampliar antes da leitura da semana 10. "
+            f"O saldo de 30 dias depende do WhatsApp, cujo ganho (religação, medido em e-mail e push) não se distingue de zero; "
+            f"sem ele, {rs(sem_zap)}. Em jogo: {ltv_total} de LTV em risco em 60 dias nos grupos com contato ({ltv_risco} no "
+            "em risco), perda esperada e não receita garantida.",
             f"ROI (saldo ÷ custo): {br(roi[0])}% sem efeito, +{br(roi[1])}% com o de 30 dias, +{br(roi[2])}% com o de 52. Quem fica vale "
-            "3 meses de contribuição; a religação do anual, 12.",
-            f"O saldo de 30 dias depende do WhatsApp, cujo ganho (religação, medido em e-mail e push) não se distingue de zero. Sem "
-            f"ele: {rs(sem_zap)}. O atendimento é {br(peso_atendimento)}% do custo, não tem ganho medido e só se paga com "
-            f"{br(acoes.loc['atendimento', 'empata_com_pp'], 1)} p.p.: é custo de aprender.",
+            f"3 meses de contribuição; a religação do anual, 12. O atendimento é {br(peso_atendimento)}% do custo, não tem ganho "
+            f"medido e só se paga com {br(acoes.loc['atendimento', 'empata_com_pp'], 1)} p.p.: é custo de aprender.",
             f"Orçamento: {rs(teto.valor[0])} com todos os meses grátis ({br(teto.uso_pct[0])}% de R$ 40.000); pior caso com cupom, "
             f"{rs(teto.valor[1])} ({br(teto.uso_pct[1])}%). IA: {rs(ia)} na rodada, premissa de R$ "
             f"{br(float(premissas['ia_por_tratado']), 2)} por pessoa até a cotação do provedor.",
@@ -554,7 +585,10 @@ def slide_plano():
             "(proposta). Reavaliar todo mês.",
         ],
         "fonte": "Retorno por grupo, com os ganhos da campanha de agosto como hipótese. Canais, tetos e ofertas: enunciado, seção 03.",
-        "notas": [f"Payback com o efeito de 52 dias: {br(total['payback_meses_52 dias'], 1)} mês.",
+        "notas": [f"LTV em risco: contribuição ÷ churn mensal do plano em 2026 × chance de saída em 60 dias, pessoa a pessoa "
+                  f"(decisão de 19/12). {ltv_breve} dos {ltv_total} são dos que desligaram e vencem em breve. Conta aberta na "
+                  "aba \"LTV em risco\" da planilha de ROI.",
+                  f"Payback com o efeito de 52 dias: {br(total['payback_meses_52 dias'], 1)} mês.",
                   f"Uma rodada sozinha quase não decide: se o ganho for real, o intervalo de 95% do desafio exclui zero em cerca de "
                   f"{br(chance[0])}% das vezes em 30 dias e {br(chance[1])}% em 52.",
                   "Em caixa, a contribuição do WhatsApp só entra na renovação anual; sem ela, o desafio cobre "
@@ -565,6 +599,7 @@ def slide_plano():
 
 def slide_riscos():
     m, renovam = modelo()
+    lim = limite_do_modelo()
     acoes, total, sem_zap = custos_rodada()
     grupos = csv(RETORNO, "grupos.csv").set_index("grupo")
     datas = cruzamento()[1]
@@ -586,8 +621,9 @@ def slide_riscos():
     return {
         "titulo": "O maior risco é ampliar antes de o efeito estar medido; cada risco tem um sinal e um plano B",
         "graficos": [("06_auc_renovacao", barras(
-            "AUC do modelo no teste de 01/08/2026", ["Todos os pagantes", "Só quem ainda renova"],
-            [float(m.auc), float(renovam["auc"])], 880, 96, lambda v: br(v, 2), deitado=True, cores=[CINZA, VERDE]))],
+            "AUC do modelo no teste de 01/08/2026", ["Todos os pagantes", "Só quem ainda renova", "Só os mensais que renovam"],
+            [float(m.auc), float(renovam["auc"]), float(lim["auc"])], 880, 110, lambda v: br(v, 2), deitado=True,
+            cores=[CINZA, CINZA, VERDE]))],
         "tabela": [
             ["Risco", "Tamanho", "Sinal de alerta", "Plano B"],
             ["Premissa mais frágil: o efeito de agosto não se repete",
@@ -604,7 +640,8 @@ def slide_riscos():
              "sem consentimento, as listas de contato encolhem", "descadastro, reclamação, cadastro sem aceite",
              "não ligar o envio antes das checagens (anexo)"],
             ["Degradação do modelo, ou apoio em quem já desligou",
-             f"AUC de {br(m.auc, 2)} no total e {br(renovam['auc'], 2)} entre quem renova",
+             f"AUC de {br(m.auc, 2)} no total, {br(renovam['auc'], 2)} entre quem renova e {br(lim['auc'], 3)} entre os mensais "
+             "que renovam; nenhum alerta nos anuais perto da renovação",
              f"AUC de quem renova e não recebeu ação abaixo de {br(renovam['auc'] - 0.05, 2)} (limite proposto)",
              "medir todo mês, com o controle ponderado, e retreinar"],
         ],
@@ -640,18 +677,71 @@ def _linhas_tabela(texto, cabecalho):
     return saida
 
 
+def evidencias():
+    """A evidência que decidiu cada linha do diário, lida das saídas que a sustentam."""
+    j = ler_json(MODELO)
+    com, sem = j["logistica_renovacao"], j["logistica_base"]
+    validacao = com["validacao"]
+    teste = cruzamento()[1]["2026-08-01"]
+    g = csv(RETORNO, "ganhos_agosto.csv").set_index(["acao", "cenario"])
+    teto = csv(RETORNO, "teto.csv").iloc[1]
+
+    def ganho(acao, cenario="30 dias"):
+        x = g.loc[(acao, cenario)]
+        return f"+{br(x.ganho_pp, 1)} p.p. (IC 95%: {br(x.ic95_inf, 1)} a {br(x.ic95_sup, 1)})"
+
+    return {
+        "Modelo": f"teste de 01/08: AUC de {br(com['teste']['auc'], 3)} e precisão de {br(com['teste']['precisao'] * 100, 1)}% "
+                  f"com a renovação, contra {br(sem['teste']['auc'], 3)} e {br(sem['teste']['precisao'] * 100, 1)}% sem ela",
+        "Limiar": f"validação de 01/05: alerta {br(validacao['alertas'] / validacao['n'] * 100)}% dos pagantes e acha "
+                  f"{br(validacao['recall'] * 100)}% das saídas",
+        "Grupos de risco": f"teste de 01/08: {br(teste['alertados'], 1)}% dos alertados saíram em 60 dias, contra "
+                           f"{br(teste['sem'], 1)}% de quem renova sem alerta",
+        "Prevenção": f"agosto, em quem estava em risco: desafio {ganho('desafio')} de permanência em 30 dias; cupom "
+                     f"{ganho('cupom')}, a um custo maior",
+        "Recuperação": f"agosto, em quem tinha desligado: religação {ganho('whatsapp')}",
+        "Retorno": "a campanha de agosto foi medida até 52 dias; valor além de alguns meses seria extrapolação",
+        "Teto": f"pior caso de {rs(teto.valor)} no mês, {br(teto.uso_pct)}% do orçamento de R$ 40.000",
+    }
+
+
 def anexo_decisoes():
     linhas = _linhas_tabela(DECISOES.read_text(encoding="utf-8"), "| Assunto | Decisão | Alternativa descartada |")
+    provas = evidencias()
+    assert [l[0] for l in linhas] == list(provas), "o diário mudou: atualize as evidências"
     nomes = ["13/12", "Nomes dos segmentos: os quatro atuais, sem subdividir os Distantes (mudou depois da devolutiva da semana 5)",
+             "devolutiva do Artefato 1: descrever pessoas pelo uso, antes do churn",
              "rótulos de trabalho e subdivisão dos Distantes", "—", "Kiril, Claudinne, John e Leonardo"]
     return {
         "anexo": True,
         "titulo": "Anexo A · Diário de decisões",
-        "tabela": [["Data", "Decisão", "Alternativa descartada", "Quem defendeu", "Quem decidiu"], nomes]
-                  + [["16/12", f"{l[0]}: {l[1]}", l[2], l[3], l[4]] for l in linhas],
-        "larguras": [0.5, 3, 2.6, 0.9, 1.5],
-        "corpo": 8.4,
-        "fonte": "Registro de decisões do grupo (decisoes.md), issues 15 e 50.",
+        "tabela": [["Data", "Decisão", "Evidência que decidiu", "Alternativa descartada", "Quem defendeu", "Quem decidiu"], nomes]
+                  + [["16/12", f"{l[0]}: {l[1]}", provas[l[0]], l[2], l[3], l[4]] for l in linhas],
+        "larguras": [0.45, 2.4, 2.1, 2.1, 0.8, 1.15],
+        "corpo": 7.6,
+        "fonte": "Registro de decisões do grupo (decisoes.md), issues 15 e 50; evidências das saídas do modelo e da campanha.",
+    }
+
+
+def anexo_ia():
+    return {
+        "anexo": True,
+        "titulo": "Anexo · Uso de IA no trabalho e no produto",
+        "tabela": [
+            ["Onde", "Ferramenta", "O que fez", "Como foi controlado"],
+            ["Análise, código e textos", "agentes de programação (Claude Code e Codex)",
+             "ajudaram a escrever scripts, testes e rascunhos de texto a partir das issues; rodaram a reprodução e revisões locais de PR",
+             "os números saem de scripts versionados; as mudanças passam por pull request; "
+             "decisão só com registro do grupo em decisoes.md"],
+            ["App: rascunho da mensagem", "modelo de linguagem por API (gpt-4o-mini ou Gemini) ou modelo local",
+             "escreve a ação (desafio, pausa, atendimento ou push) a partir de segmento, score, grupo de risco, atividade "
+             "e tempo de assinatura",
+             "não envia nada; não gera o convite por WhatsApp; o texto não pode citar score, risco nem cupom de desconto; "
+             "a qualidade do texto ainda não foi avaliada"],
+        ],
+        "larguras": [1.3, 1.6, 2.8, 3.3],
+        "corpo": 9,
+        "fonte": "Histórico do repositório; app/inferencia.py; docs/entregas/anexo_b_ia_s10.md.",
     }
 
 
@@ -809,7 +899,7 @@ def pdf(slides, caminho):
 
 def main():
     slides = [slide_diagnostico(), slide_quem_cancela(), slide_caminhos(), slide_recomendacao(), slide_plano(),
-              slide_riscos(), anexo_decisoes(), anexo_lgpd(), anexo_frentes()]
+              slide_riscos(), anexo_decisoes(), anexo_lgpd(), anexo_ia(), anexo_frentes()]
     (SAIDA / "graficos").mkdir(parents=True, exist_ok=True)
     for s in slides:
         for nome, desenho in s.get("graficos", []):

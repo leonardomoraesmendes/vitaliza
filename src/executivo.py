@@ -21,13 +21,15 @@ from reportlab import rl_config
 from reportlab.graphics import renderSVG
 from reportlab.graphics.charts.barcharts import HorizontalBarChart, VerticalBarChart
 from reportlab.graphics.charts.linecharts import HorizontalLineChart
-from reportlab.graphics.shapes import Drawing, String
+from reportlab.graphics.shapes import Drawing, Rect, String
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+from planilha_roi import LTV_EM_RISCO, em_mil  # o LTV em risco sai da mesma conta da planilha
 
 ROOT = Path(__file__).resolve().parents[1]
 SAIDA = ROOT / "saidas" / "executivo"
@@ -43,6 +45,7 @@ RETRATO = ROOT / "dados" / "saidas" / "s5_kiril" / "retrato_segmentos.csv"
 CHURN_VALOR = ROOT / "dados" / "saidas" / "s5_churn_valor"
 RETORNO = ROOT / "saidas" / "s5" / "retorno_grupos"
 MODELO_S10 = ROOT / "dados" / "saidas" / "s10" / "modelo_renovacao.json"
+CAC = 118  # enunciado, seção 03
 GRAFICOS = SAIDA / "graficos"
 rl_config.invariant = 1  # PDF igual a cada execução, sem data de criação
 
@@ -135,6 +138,8 @@ def carregar():
             "ganhos": pd.read_csv(RETORNO / "ganhos_agosto.csv", encoding="utf-8"),
             "modelo": pd.read_csv(RETORNO / "modelo_teste.csv", encoding="utf-8").iloc[0],
             "auc_renovam": ler_json(MODELO_S10)["logistica_renovacao"]["renovam"]["auc"],
+            "limite": limite_do_modelo(ler_json(MODELO_S10)["logistica_renovacao"], ler_json(MODELO_S10)["erros_por_estrato"]),
+            "ltv": ler_json(LTV_EM_RISCO),
         }
     d["campanha"] = None
     if (CAMPANHA / "efeito_uso_vs_controle.csv").exists():
@@ -143,6 +148,15 @@ def carregar():
             "segmentos": pd.read_csv(CAMPANHA / "segmentos_dif_vs_controle.csv", encoding="utf-8").set_index(["situacao", "grupo"]),
         }
     return d
+
+
+def limite_do_modelo(renovacao, estratos):
+    """Quem renova, no teste de 01/08/2026, por plano: onde o alerta separa pouco e onde ele não chega."""
+    mensais = renovacao["mensais_renovam"]
+    perto = next(e for e in estratos if not e["desligada"] and e["plano"] == "anual_perto")
+    assert perto["alertas"] == 0, "algum anual perto da renovação passou a receber alerta: reescreva o texto"
+    return {"auc": mensais["auc"], "precisao": 100 * mensais["precisao"], "base": 100 * mensais["saidas"] / mensais["n"],
+            "perto": perto}
 
 
 def secao_base(d):
@@ -161,6 +175,13 @@ def secao_base(d):
         "É uma associação, não a causa da saída; mesmo assim, uso em queda é o sinal mais claro disponível para agir cedo.",
         "![Churn em 2026 pelo uso no mês anterior](graficos/02_churn_uso_anterior.svg)",
     ]
+    v = d["valor_seg"]
+    contrib = v.contribuicao_equivalente_mes.sum() / v.pagantes.sum()
+    ltv = contrib / (d["churn_2026"] / 100)
+    linhas.append(
+        f"Com a contribuição média de {reais(contrib)} por mês e o churn de 2026, cada assinante vale cerca de {reais(ltv)} "
+        f"(LTV sem desconto no tempo), {br(ltv / CAC, 2)} vezes o custo de aquisição de {reais(CAC)}."
+    )
     return linhas
 
 
@@ -216,6 +237,13 @@ def secao_anexo(d):
             "O primeiro número, por segmento, vem do retrato de assinaturas.csv em 01/10; o segundo, dos grupos de risco, vem dos eventos até 30/09, "
             "que não usam informação posterior ao corte."
         )
+    linhas.append(
+        "**Uso de IA.** Agentes de programação (Claude Code e Codex) ajudaram a escrever scripts, testes e rascunhos de texto "
+        "a partir das issues; os números saem de scripts versionados, as mudanças passam por pull request, e decisão "
+        "só vale com registro do grupo em decisoes.md. No app, um modelo de linguagem escreve o rascunho da ação "
+        "(desafio, pausa, atendimento ou push), sem enviar nada e sem citar score, risco ou cupom de desconto; "
+        "o convite por WhatsApp não é gerado pelo app, e a qualidade do texto ainda não foi avaliada."
+    )
     return linhas
 
 
@@ -390,6 +418,12 @@ def secao_churn_valor(d):
         f"O modelo com a renovação desligada identificou {br(m.saidas_capturadas)} das {br(m.saidas_60d)} saídas em 60 dias a partir de 01/08/2026 "
         f"com {br(m.alertas)} alertas (AUC de {br(m.auc, 2)}; {br(r['auc_renovam'], 2)} entre quem ainda renova). Mas, na campanha de agosto, a taxa de saída em 30 dias do desafio ({pct(100 * des['mean'], 2)}) "
         f"não se distinguiu da do controle ({pct(100 * ctl['mean'], 2)}). Prever o risco não mostra que um contato evita a saída.",
+        f"**O alerta separa pouco entre os mensais e não chega aos anuais perto da renovação.** Entre os mensais que ainda renovam, "
+        f"{pct(r['limite']['precisao'])} dos alertados saíram em 60 dias, contra {pct(r['limite']['base'])} do grupo "
+        f"(AUC de {br(r['limite']['auc'], 3)}). A AUC de {br(r['auc_renovam'], 2)} entre quem renova mede, em boa parte, o modelo separar "
+        f"mensais de anuais. Os anuais a até 60 dias da renovação, com ela ligada, não recebem nenhum alerta, e "
+        f"{br(r['limite']['perto']['saidas'])} de {br(r['limite']['perto']['n'])} saíram no mesmo período "
+        f"({pct(100 * r['limite']['perto']['saidas'] / r['limite']['perto']['n'])}), tanto quanto os mensais. O alerta serve para escolher quem entra no teste, não para prometer quem sairia.",
     ]
     return linhas
 
@@ -426,6 +460,14 @@ def secao_risco(d):
         f"o conjunto se paga em {br(tot['payback_meses_30 dias'], 1)} meses. "
         f"No pior caso, com o cupom resgatado por todos e o mês grátis dado a todos os atendidos, o mês custa {reais(pior.valor)}, "
         f"{pct(pior.uso_pct, 0)} do orçamento de CRM. Os ganhos de agosto são hipóteses a confirmar com grupo de controle.",
+        f"**Em jogo: {em_mil(r['ltv']['com_contato'])} de LTV em risco em 60 dias nos grupos com contato, "
+        f"{em_mil(r['ltv']['por_grupo']['Renovação ligada, em risco'])} no em risco.** É a perda esperada, não receita garantida: "
+        "a contribuição de cada pessoa dividida pelo churn mensal do plano em 2026 e multiplicada pela chance de saída em 60 dias. "
+        f"A maior parte, {em_mil(r['ltv']['por_grupo']['Renovação desligada, vence em breve'])}, está em quem desligou a renovação "
+        "e vence em breve.",
+        f"**Proposta ao Conselho: aprovar uma rodada de teste de {reais(tot.custo_fixo)}, sem ampliar antes da primeira leitura.** "
+        f"O saldo depende do WhatsApp, cujo ganho não se distingue de zero; sem ele, a rodada fica em "
+        f"{reais(tot['resultado_30 dias'] - wpp['resultado_30 dias'] - wpp.custo_fixo)}.",
     ]
 
 
@@ -567,7 +609,8 @@ def grafico_horario(d):
     barras.valueAxis.labelTextFormat = lambda v: br(v, 0)
     desenho.add(barras)
     for i, ((nome, _), cor) in enumerate(zip(periodos, [CINZA, colors.HexColor("#d9c27a"), VERDE])):
-        desenho.add(String(300 + 65 * i, 168, "■ " + nome, fontName="Vera", fontSize=8, fillColor=cor))
+        desenho.add(Rect(300 + 65 * i, 167, 8, 8, fillColor=cor, strokeColor=None))  # a fonte Vera não tem o glifo ■
+        desenho.add(String(311 + 65 * i, 168, nome, fontName="Vera", fontSize=8, fillColor=TEXTO))
     return desenho
 
 
